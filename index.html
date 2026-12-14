@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vestormer Token Live — Interactive Galaxy Video Guides</title>
+  <meta name="description" content="100% local Antigravity 2.0 UI Plugin & Windows Always-on-Top Floating Widget for real-time Gemini quota monitoring (Google AI Pro)." />
+  <meta name="theme-color" content="#050712" />
+  <meta property="og:title" content="Vestormer Token Live — Interactive Galaxy Video Guides" />
+  <meta property="og:description" content="Watch all 7 interactive 1080p60 Galaxy walkthroughs in English & Vietnamese." />
+  <meta property="og:image" content="https://vestormer.github.io/Vestormer-Token-Live/posters/01.jpg" />
+  <meta property="og:url" content="https://vestormer.github.io/Vestormer-Token-Live/" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <style>
+    :root {
+      --bg: #050712;
+      --surface: rgba(11, 16, 36, 0.82);
+      --surface-strong: rgba(8, 12, 28, 0.94);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --dim: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #818cf8;
+      --emerald: #22c55e;
+      --platinum: rgba(248, 250, 252, 0.95);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      scroll-behavior: smooth;
+      line-height: 1.6;
+    }
+
+    /* Fixed Galaxy Backdrop + Subtle Starfield */
+    .galaxy-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(129, 140, 248, 0.16), transparent 48%),
+        url('./assets/galaxy-bg.jpg') center / cover no-repeat;
+      filter: brightness(0.45) saturate(1.15);
+      pointer-events: none;
+    }
+
+    .galaxy-stars {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1px 1px at 34% 72%, rgba(186,230,253,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 64% 28%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1px 1px at 82% 64%, rgba(199,210,254,0.6), transparent),
+        radial-gradient(1.2px 1.2px at 48% 42%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.55), transparent);
+      background-size: 420px 420px;
+      animation: starTwinkle 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.9; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .galaxy-stars { animation: none; opacity: 0.6; }
+      .video-card { transition: none !important; }
+    }
+
+    /* Sticky Glass Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 8, 22, 0.96);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+    .brand:hover {
+      filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.35));
+    }
+    .brand:hover img {
+      border-color: rgba(248, 250, 252, 0.55);
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: contain;
+      padding: 4px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: border-color 0.2s ease;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sound-hint {
+      font-size: 12px;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: opacity 0.25s ease;
+    }
+    .sound-hint.hidden { display: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(226, 232, 240, 0.55);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(125, 211, 252, 0.5);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+    .btn-sound.active {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #dcfce7;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 18px 0 32px;
+    }
+    .hero h1 {
+      margin: 0 auto 14px;
+      max-width: 920px;
+      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      text-wrap: balance;
+      background: linear-gradient(120deg, #f8fafc 20%, #7dd3fc 60%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      margin: 0 auto 24px;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 16.5px;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    @media (max-width: 820px) {
+      .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .badge-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-badge {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      text-align: left;
+    }
+    .info-badge strong {
+      display: block;
+      font-size: 13.5px;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .info-badge span {
+      font-size: 12.5px;
+      color: var(--dim);
+      display: block;
+    }
+
+    /* Floating Side Navigation (01 -> 07) */
+    .side-nav {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(7, 11, 26, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 9px 7px;
+    }
+    .side-nav a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dim);
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .side-nav a:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .side-nav a.active {
+      color: #050712;
+      background: var(--platinum);
+      box-shadow: 0 0 14px rgba(248, 250, 252, 0.7);
+    }
+    .side-nav a .tip {
+      position: absolute;
+      right: 44px;
+      white-space: nowrap;
+      background: rgba(5, 8, 22, 0.96);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(6px);
+      transition: opacity 0.18s, transform 0.18s;
+    }
+    .side-nav a:hover .tip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    @media (max-width: 1180px) {
+      .side-nav {
+        right: 50%;
+        top: auto;
+        bottom: 12px;
+        transform: translateX(50%);
+        flex-direction: row;
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+      .side-nav a .tip { display: none; }
+    }
+
+    /* Video Showcase Stack */
+    .video-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+      margin-top: 22px;
+    }
+
+    .video-card {
+      scroll-margin-top: 84px;
+      background: var(--surface-strong);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+      scroll-margin-top: 86px;
+      transform: scale(0.96);
+      opacity: 0.72;
+      will-change: transform, opacity;
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.45s ease;
+    }
+
+    .video-card.is-focused {
+      transform: scale(1.045);
+      opacity: 1;
+      border: 2px solid var(--platinum);
+      box-shadow:
+        0 0 28px rgba(226, 232, 240, 0.45),
+        0 0 60px rgba(148, 163, 184, 0.22);
+    }
+
+    @media (max-width: 760px) {
+      .video-card.is-focused { transform: scale(1.015); }
+      .video-card { padding: 14px; scroll-margin-top: 120px; }
+      .topbar { padding: 8px 12px; }
+      .topbar-inner { gap: 8px; }
+      .btn { padding: 5px 10px; font-size: 12px; }
+      .sound-hint { display: none; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.28));
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: clamp(17px, 2.2vw, 21px);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #02040c;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .unmute-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 52px;
+      z-index: 6;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e0f2fe;
+      background: rgba(5, 7, 18, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .unmute-pill:hover {
+      border-color: var(--platinum);
+      transform: translateY(-1px);
+    }
+    .unmute-pill.hidden { display: none; }
+
+    .card-desc {
+      margin: 14px 2px 2px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .card-desc code {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 13.5px;
+    }
+
+    /* Info & FAQ Section */
+    .docs-section {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 760px) {
+      .docs-section { grid-template-columns: 1fr; }
+    }
+
+    .doc-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .doc-box h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: #e0f2fe;
+    }
+    .doc-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .doc-box li { margin-bottom: 6px; }
+
+    .faq-wrap {
+      margin-top: 22px;
+      scroll-margin-top: 88px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .faq-wrap h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: #e0f2fe;
+    }
+    .faq-wrap details {
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 10px 0;
+    }
+    .faq-wrap details:first-of-type { border-top: none; }
+    .faq-wrap summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .faq-wrap p {
+      margin: 8px 0 2px;
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+    .faq-wrap p a { color: #7dd3fc; text-decoration: none; font-weight: 600; }
+    .faq-wrap p a:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      margin-top: 56px;
+      padding: 28px 16px 48px;
+      text-align: center;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .footer-logo-link {
+      display: inline-block;
+      border-radius: 18px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .footer-logo {
+      display: block;
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      object-fit: contain;
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .footer-logo-link:hover .footer-logo {
+      transform: scale(1.06);
+      border-color: var(--platinum);
+      box-shadow: 0 0 32px rgba(248, 250, 252, 0.45);
+    }
+    .footer-title {
+      margin: 12px 0 6px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .footer-meta {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
+      line-height: 1.6;
+      overflow-wrap: break-word;
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .footer-meta a { color: #7dd3fc; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="galaxy-bg" aria-hidden="true"></div>
+  <div class="galaxy-stars" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" title="Vestormer Token Live">
+        <img src="./assets/logo.png" alt="Vestormer Token Live" />
+        <span>Vestormer Token Live</span>
+        <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+      </a>
+      <div class="controls">
+        <span id="soundHint" class="sound-hint"></span>
+        <button id="soundBtn" class="btn btn-sound" type="button"></button>
+        <button id="langBtn" class="btn" type="button"></button>
+        <a id="dlBtn" class="btn btn-primary" href="https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip"></a>
+        <a class="btn" href="https://github.com/Vestormer/Vestormer-Token-Live" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <nav id="sideNav" class="side-nav" aria-label="Video chapters"></nav>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <h1 id="heroTitle"></h1>
+      <p id="heroSub"></p>
+      <div id="badgeGrid" class="badge-grid"></div>
+    </section>
+
+    <section id="videoStack" class="video-stack"></section>
+
+    <section id="docsSection" class="docs-section"></section>
+    <section id="faqWrap" class="faq-wrap"></section>
+
+    <footer>
+      <a class="footer-logo-link" href="https://github.com/Vestormer/Vestormer-Token-Live" target="_blank" rel="noopener noreferrer" title="Vestormer Token Live on GitHub">
+        <img class="footer-logo" src="./assets/logo.png" alt="Vestormer Token Live Logo" />
+      </a>
+      <div class="footer-title">Vestormer Token Live</div>
+      <p id="footerMeta" class="footer-meta"></p>
+    </footer>
+  </main>
+
+  <script>
+    const VIDEOS = [
+      {
+        id: 'video-01', num: '01', file: '01_Install.mp4', poster: './posters/01.jpg',
+        enTitle: 'Quick Install & Uninstall',
+        viTitle: 'Cài đặt nhanh & Gỡ cài đặt',
+        enDesc: 'Double-click <code>Install.cmd</code> to set up in 1 click (click <strong>Run</strong> if Windows prompts Mark of the Web; auto-falls back to <code>Antigravity.exe</code> if Node.js is absent). Use <code>Uninstall.cmd</code> anytime while keeping your <code>History.json</code> safe.',
+        viDesc: 'Nhấp đúp <code>Install.cmd</code> để cài nhanh 1-click (bấm <strong>Run</strong> khi Windows hỏi xác nhận Mark of the Web; tự fallback sang <code>Antigravity.exe</code> nếu thiếu Node.js). Gỡ cài đặt tương tự bằng <code>Uninstall.cmd</code> mà vẫn giữ nguyên <code>History.json</code>.'
+      },
+      {
+        id: 'video-02', num: '02', file: '02_Location.mp4', poster: './posters/02.jpg',
+        enTitle: 'Plugin Location & Main Dashboard',
+        viTitle: 'Vị trí mở & Giao diện chính',
+        enDesc: 'Find <strong>Vestormer Token Live</strong> directly under <code>Plugins</code> in the Antigravity sidebar. Click to open the live dashboard tracking both <strong>Weekly Limit</strong> and <strong>5-Hour Limit</strong> windows.',
+        viDesc: 'Tìm <strong>Vestormer Token Live</strong> ngay dưới mục <code>Plugins</code> ở thanh bên Antigravity. Bấm để mở bảng chính theo dõi trực tiếp 2 cửa sổ <strong>Giới hạn Tuần</strong> và <strong>Giới hạn 5 Giờ</strong>.'
+      },
+      {
+        id: 'video-03', num: '03', file: '03_History.mp4', poster: './posters/03.jpg',
+        enTitle: 'Per-Account Weekly Quota History',
+        viTitle: 'Lịch sử hao hụt quota tuần theo tài khoản',
+        enDesc: 'Expand <code>Session History (% Weekly)</code> to inspect session usage. Each account stays strictly isolated via a 12-char <code>SHA-256</code> hash (zero raw emails) and resets automatically when that account refills to <code>100%</code> weekly.',
+        viDesc: 'Mở <code>Session History (% Weekly)</code> để xem mức hao hụt từng phiên. Mỗi tài khoản tách riêng hoàn toàn qua mã băm <code>SHA-256</code> 12 ký tự (không lưu email) và tự làm mới đúng nhánh khi tài khoản hồi <code>100%</code> tuần.'
+      },
+      {
+        id: 'video-04', num: '04', file: '04_Language.mp4', poster: './posters/04.jpg',
+        enTitle: 'Instant Bilingual Switch (EN / VI)',
+        viTitle: 'Chuyển đổi Song ngữ tức thì (EN / VI)',
+        enDesc: 'Switch effortlessly between <code>English</code> (default) and <code>Tiếng Việt</code> (author\'s native). Both the main dashboard and the Windows floating popup translate synchronously in real time.',
+        viDesc: 'Chuyển đổi tức thì giữa <code>English</code> (mặc định) và <code>Tiếng Việt</code> (của tác giả) — đồng bộ đồng thời cả bảng điều khiển chính lẫn cửa sổ Popup nổi.'
+      },
+      {
+        id: 'video-05', num: '05', file: '05_Popup.mp4', poster: './posters/05.jpg',
+        enTitle: 'Always-on-Top Popup & Mini Mode',
+        viTitle: 'Popup nổi Always-on-Top & Thu gọn mini',
+        enDesc: 'Toggle <code>Popup</code> on for an Always-on-Top widget that auto-starts and exits with <code>Antigravity.exe</code>. Click the center arrow to collapse into a compact dual-percentage pill and drag it anywhere on screen.',
+        viDesc: 'Bật công tắc <code>Popup</code> nổi Always-on-Top tự chạy/thoát cùng <code>Antigravity.exe</code>; bấm mũi tên giữa để thu gọn về viên mini chỉ còn 2 số <code>%</code> và kéo thả tự do mọi vị trí.'
+      },
+      {
+        id: 'video-06', num: '06', file: '06_Background.mp4', poster: './posters/06.jpg',
+        enTitle: 'Popup Background Opacity Slider',
+        viTitle: 'Thanh kéo độ mờ nền Popup (0% – 100%)',
+        enDesc: 'Adjust <code>Bg (0% – 100%, step 5%)</code>: <code>0%</code> becomes fully transparent and borderless (still draggable), <code>5% – 95%</code> renders smooth translucent glass with zero GPU Blur load, and <code>100%</code> restores the solid frame.',
+        viDesc: 'Thanh kéo độ mờ nền <code>Bg (0% – 100%, bước 5%)</code>: mức <code>0%</code> trong suốt hoàn toàn mất khung (vẫn kéo thả được), <code>5% – 95%</code> nền kính mờ 0% tải GPU Blur, <code>100%</code> nền mặc định đầy đủ khung.'
+      },
+      {
+        id: 'video-07', num: '07', file: '07_Refresh.mp4', poster: './posters/07.jpg',
+        enTitle: 'Auto-Refresh Cycle & Manual Refresh',
+        viTitle: 'Chu kỳ làm mới & Nút làm mới chủ động',
+        enDesc: 'Pick from 5 intervals (<code>1s / 2s / 5s / 10s / 30s</code>) or click <code>⟳ Refresh</code> to sync both dashboard and popup immediately. Minor decimal shifts at <code>1s</code> come from Google\'s multi-server auth and are completely harmless.',
+        viDesc: 'Chọn 5 chu kỳ tự làm mới (<code>1s / 2s / 5s / 10s / 30s</code>) hoặc bấm <code>⟳ Làm mới</code> tức thì cho cả bảng chính lẫn Popup; sai số thập phân nhỏ ở mức <code>1s</code> từ đa máy chủ Google là bình thường và không ảnh hưởng.'
+      }
+    ];
+
+    const COPY = {
+      en: {
+        heroTitle: 'Vestormer Token Live — Interactive Guides',
+        heroSub: '100% local Antigravity 2.0 MCP App & Windows Always-on-Top floating widget for monitoring Gemini Weekly & 5-Hour quotas in real time.',
+        dl: 'Download ZIP',
+        soundOff: '🔇 Muted',
+        soundOn: '🔊 Sound On',
+        soundHint: 'Click anywhere or 🔊 to enable audio',
+        unmutePill: '🔇 Click anywhere to unmute',
+        langSwitch: '🇺🇸 English',
+        langSwitchTip: 'Switch to Tiếng Việt',
+        badges: [
+          ['Google AI Pro Only', 'Requires both Weekly & 5-Hour windows (No Free accounts)'],
+          ['100% Local 127.0.0.1', 'Zero external servers, zero telemetry or tracking'],
+          ['SHA-256 Zero-Email', '12-char hashed account keys · Never exposed to UI'],
+          ['Windows 10/11 · 1-Click', 'No Node.js required (Antigravity.exe fallback)']
+        ],
+        docs: [
+          {
+            title: '🔒 Security & Privacy',
+            items: [
+              'Queries only local Antigravity daemon on <code>127.0.0.1</code> (strictly read-only).',
+              'Emails are hashed locally with <code>SHA-256</code> (12 chars) for <code>History.json</code> isolation.',
+              'Neither raw email nor hash is ever sent to the frontend UI.'
+            ]
+          },
+          {
+            title: '💻 Requirements & Google AI Pro Gate',
+            items: [
+              'Windows 10 / 11 (64-bit) & Antigravity 2.0 Desktop (macOS/Linux not supported yet).',
+              'Requires a <strong>Google AI Pro</strong> account (both Weekly & 5-Hour windows).',
+              'Switch-safe lock after <code>FreeCount >= 3</code> with automatic <code>10s</code> recovery.'
+            ]
+          }
+        ],
+        faqTitle: '❓ Quick FAQ',
+        faqs: [
+          ['1. Windows shows "Security Warning" on Install.cmd', 'Browsers tag downloaded .zip files with Mark of the Web. Click <strong>Run</strong>, or right-click the .zip → Properties → Unblock before extracting.'],
+          ['2. Why do decimals shift slightly on 1s refresh?', 'Rapid 1s force-refreshes hit multiple Google backend replicas, causing harmless ±0.1–0.2% variance. Use 2s or 5s for steadier numbers.'],
+          ['3. What happens when switching between Pro accounts?', 'Brief transitions never kill the popup (requires 3 consecutive missing fetches), and the background loop checks every 10s to restore it automatically.'],
+          ['4. Need support, feedback, or want to get in touch?', 'Email <a href="mailto:dancumang12345@gmail.com">dancumang12345@gmail.com</a> or open an issue on <a href="https://github.com/Vestormer/Vestormer-Token-Live/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.']
+        ],
+        footer: '© 2026 Vestormer · <a href="https://github.com/Vestormer/Vestormer-Token-Live/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> ("AS IS") · Not affiliated with Google or Antigravity. Google, Gemini, Google AI Pro, Antigravity & Windows are trademarks of their respective owners.'
+      },
+      vi: {
+        heroTitle: 'Vestormer Token Live — Hướng Dẫn Tương Tác',
+        heroSub: 'Plugin giao diện Antigravity 2.0 kèm Popup nổi Always-on-Top trên Windows, chạy 100% cục bộ theo dõi hạn mức Gemini Tuần & 5 Giờ theo thời gian thực.',
+        dl: 'Tải Bản Cài (.zip)',
+        soundOff: '🔇 Đang tắt tiếng',
+        soundOn: '🔊 Đang bật tiếng',
+        soundHint: 'Bấm bất kỳ đâu hoặc 🔊 để bật âm thanh',
+        unmutePill: '🔇 Bấm bất kỳ đâu để bật tiếng',
+        langSwitch: '🇻🇳 Tiếng Việt',
+        langSwitchTip: 'Chuyển sang English',
+        badges: [
+          ['Chỉ hỗ trợ Google AI Pro', 'Yêu cầu đủ 2 cửa sổ Tuần & 5 Giờ (Không hỗ trợ Free)'],
+          ['100% Cục bộ 127.0.0.1', 'Không gửi dữ liệu ra ngoài, không telemetry'],
+          ['Ẩn danh SHA-256', 'Khóa 12 ký tự băm cục bộ · Không lộ email lên UI'],
+          ['Windows 10/11 · 1-Click', 'Không cần cài sẵn Node.js (tự fallback Antigravity.exe)']
+        ],
+        docs: [
+          {
+            title: '🔒 Bảo Mật & Quyền Riêng Tư',
+            items: [
+              'Chỉ đọc trạng thái cục bộ từ daemon nội bộ trên <code>127.0.0.1</code> (read-only).',
+              'Email được băm cục bộ bằng <code>SHA-256</code> (12 ký tự) để tách <code>History.json</code>.',
+              'Tuyệt đối không lưu email thật và không gửi email/hash xuống UI.'
+            ]
+          },
+          {
+            title: '💻 Yêu Cầu Hệ Thống & Cổng Pro',
+            items: [
+              'Windows 10 / 11 (64-bit) & Antigravity 2.0 Desktop (chưa hỗ trợ macOS/Linux).',
+              'Yêu cầu tài khoản <strong>Google AI Pro</strong> đủ 2 cửa sổ Tuần & 5 Giờ.',
+              'Bảo vệ chuyển tài khoản <code>FreeCount >= 3</code> và tự phục hồi sau <code>10s</code>.'
+            ]
+          }
+        ],
+        faqTitle: '❓ Câu Hỏi Thường Gặp',
+        faqs: [
+          ['1. Windows báo cảnh báo bảo mật khi chạy Install.cmd', 'Do file .zip tải từ trình duyệt có gắn Mark of the Web. Hãy bấm <strong>Run</strong>, hoặc chuột phải file .zip → Properties → tick Unblock trước khi giải nén.'],
+          ['2. Tại sao mức 1s có sai số thập phân nhỏ?', 'Do đồng bộ tức thời qua nhiều máy chủ Google khác nhau (±0.1–0.2%), hoàn toàn bình thường và không ảnh hưởng quota thật.'],
+          ['3. Khi đổi qua lại giữa các tài khoản Pro thì sao?', 'Hệ thống đợi 3 lần thiếu liên tiếp mới khóa Popup và tự kiểm tra lại mỗi 10s để tự bật lại Popup ngay khi đủ dữ liệu.'],
+          ['4. Cần hỗ trợ, góp ý hoặc liên hệ trực tiếp với tác giả?', 'Gửi email trực tiếp về <a href="mailto:dancumang12345@gmail.com">dancumang12345@gmail.com</a> hoặc mở báo lỗi tại <a href="https://github.com/Vestormer/Vestormer-Token-Live/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.']
+        ],
+        footer: '© 2026 Vestormer · <a href="https://github.com/Vestormer/Vestormer-Token-Live/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a> ("AS IS") · Dự án mã nguồn mở độc lập, không trực thuộc Google hay Antigravity. Các thương hiệu thuộc chủ sở hữu tương ứng.'
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramLang = urlParams.get('lang');
+    const savedLang = localStorage.getItem('vtl_lang');
+    const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    let currentLang = paramLang === 'vi' || paramLang === 'en'
+      ? paramLang
+      : savedLang === 'vi' || savedLang === 'en'
+      ? savedLang
+      : browserLang.startsWith('vi')
+      ? 'vi'
+      : 'en';
+    let soundUnlocked = false;
+    let userExplicitlyMuted = false;
+    let gestureAttached = false;
+    let focusedIdx = -1;
+    let switchingLang = false;
+
+    const sideNav = document.getElementById('sideNav');
+    const videoStack = document.getElementById('videoStack');
+
+    // Build initial DOM once
+    VIDEOS.forEach((v, idx) => {
+      const navA = document.createElement('a');
+      navA.href = `#${v.id}`;
+      navA.dataset.idx = idx;
+      navA.innerHTML = `${v.num}<span class="tip"></span>`;
+      sideNav.appendChild(navA);
+
+      const card = document.createElement('article');
+      card.className = 'video-card';
+      card.id = v.id;
+      card.dataset.idx = idx;
+      card.innerHTML = `
+        <div class="card-head">
+          <span class="step-num">${v.num}</span>
+          <h2></h2>
+        </div>
+        <div class="video-frame">
+          <video playsinline muted preload="metadata" poster="${v.poster}" controls>
+            <source src="./videos/${currentLang}/${v.file}" type="video/mp4" />
+          </video>
+          <button type="button" class="unmute-pill hidden"></button>
+        </div>
+        <p class="card-desc"></p>
+      `;
+      const vid = card.querySelector('video');
+      const unmutePill = card.querySelector('.unmute-pill');
+      unmutePill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userExplicitlyMuted = false;
+        setGlobalSound(true);
+        if (vid.paused && card.classList.contains('is-focused')) {
+          vid.play().catch(() => {});
+        }
+      });
+      vid.addEventListener('pause', () => {
+        if (!switchingLang && !document.hidden && !vid.ended && card.classList.contains('is-focused')) {
+          card.dataset.userPaused = '1';
+        }
+      });
+      vid.addEventListener('ended', () => {
+        if (switchingLang || document.hidden || !card.classList.contains('is-focused')) return;
+        if (idx < VIDEOS.length - 1) {
+          cards[idx + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          card.classList.remove('is-focused');
+          navLinks[idx].classList.remove('active');
+          focusedIdx = -1;
+          vid.currentTime = 0;
+          const faqEl = document.getElementById('faqWrap');
+          if (faqEl) faqEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+      vid.addEventListener('play', () => {
+        delete card.dataset.userPaused;
+      });
+      vid.addEventListener('volumechange', () => {
+        if (!vid.muted && card.classList.contains('is-focused') && !soundUnlocked) {
+          userExplicitlyMuted = false;
+          setGlobalSound(true);
+        }
+      });
+      videoStack.appendChild(card);
+    });
+
+    const cards = Array.from(document.querySelectorAll('.video-card'));
+    const navLinks = Array.from(sideNav.querySelectorAll('a'));
+
+    function setGlobalSound(on) {
+      soundUnlocked = on;
+      document.getElementById('soundHint').classList.toggle('hidden', on);
+      const sBtn = document.getElementById('soundBtn');
+      sBtn.classList.toggle('active', on);
+      sBtn.textContent = on ? COPY[currentLang].soundOn : COPY[currentLang].soundOff;
+      cards.forEach((c, i) => {
+        const v = c.querySelector('video');
+        const pill = c.querySelector('.unmute-pill');
+        v.muted = !on || i !== focusedIdx;
+        if (pill) {
+          pill.classList.toggle('hidden', on || i !== focusedIdx || focusedIdx === -1);
+        }
+      });
+    }
+
+    function attachOneTimeGestureUnlock() {
+      if (gestureAttached || soundUnlocked || userExplicitlyMuted) return;
+      gestureAttached = true;
+      const unlock = (e) => {
+        window.removeEventListener('pointerdown', unlock, true);
+        window.removeEventListener('keydown', unlock, true);
+        gestureAttached = false;
+        if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) {
+          return;
+        }
+        if (!soundUnlocked && !userExplicitlyMuted) {
+          setGlobalSound(true);
+          if (focusedIdx >= 0) {
+            const vid = cards[focusedIdx].querySelector('video');
+            vid.muted = false;
+            if (vid.paused && cards[focusedIdx].dataset.userPaused !== '1') {
+              vid.play().catch(() => {});
+            }
+          }
+        }
+      };
+      window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+      window.addEventListener('keydown', unlock, { once: true, capture: true });
+    }
+
+    async function tryPlayWithSound(card, vid) {
+      if (document.hidden || !card.classList.contains('is-focused')) return;
+      const pill = card.querySelector('.unmute-pill');
+      if (soundUnlocked) {
+        vid.muted = false;
+        if (pill) pill.classList.add('hidden');
+        try {
+          await vid.play();
+        } catch {
+          vid.muted = true;
+          await vid.play().catch(() => {});
+        }
+        return;
+      }
+      if (userExplicitlyMuted) {
+        vid.muted = true;
+        if (pill) pill.classList.remove('hidden');
+        vid.play().catch(() => {});
+        return;
+      }
+      try {
+        vid.muted = false;
+        await vid.play();
+        if (card.classList.contains('is-focused') && !document.hidden) {
+          setGlobalSound(true);
+        } else {
+          vid.pause();
+        }
+      } catch {
+        vid.muted = true;
+        setGlobalSound(false);
+        attachOneTimeGestureUnlock();
+        if (card.classList.contains('is-focused') && !document.hidden) {
+          vid.play().catch(() => {});
+        }
+      }
+    }
+
+    function applyLanguage(lang, swapVideoSources) {
+      currentLang = lang;
+      localStorage.setItem('vtl_lang', lang);
+      const u = new URL(window.location.href);
+      u.searchParams.set('lang', lang);
+      history.replaceState(null, '', u.toString());
+      document.documentElement.lang = lang;
+
+      const t = COPY[lang];
+      document.getElementById('heroTitle').textContent = t.heroTitle;
+      document.getElementById('heroSub').textContent = t.heroSub;
+      document.getElementById('dlBtn').textContent = t.dl;
+      const langBtn = document.getElementById('langBtn');
+      langBtn.textContent = t.langSwitch;
+      langBtn.title = t.langSwitchTip;
+      document.getElementById('soundHint').textContent = t.soundHint;
+      document.getElementById('soundBtn').textContent = soundUnlocked ? t.soundOn : t.soundOff;
+      document.getElementById('footerMeta').innerHTML = t.footer;
+
+      document.getElementById('badgeGrid').innerHTML = t.badges
+        .map(([title, sub]) => `<div class="info-badge"><strong>${title}</strong><span>${sub}</span></div>`)
+        .join('');
+
+      document.getElementById('docsSection').innerHTML = t.docs
+        .map((d) => `<div class="doc-box"><h3>${d.title}</h3><ul>${d.items.map((li) => `<li>${li}</li>`).join('')}</ul></div>`)
+        .join('');
+
+      document.getElementById('faqWrap').innerHTML = `<h3>${t.faqTitle}</h3>` +
+        t.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+      VIDEOS.forEach((v, idx) => {
+        const card = cards[idx];
+        card.querySelector('h2').textContent = lang === 'vi' ? v.viTitle : v.enTitle;
+        card.querySelector('.card-desc').innerHTML = lang === 'vi' ? v.viDesc : v.enDesc;
+        const pill = card.querySelector('.unmute-pill');
+        if (pill) pill.textContent = t.unmutePill;
+        navLinks[idx].querySelector('.tip').textContent = lang === 'vi' ? v.viTitle : v.enTitle;
+
+        if (swapVideoSources) {
+          const vid = card.querySelector('video');
+          const srcEl = vid.querySelector('source');
+          const savedTime = vid.currentTime || 0;
+          const wasFocused = idx === focusedIdx;
+          const wasUserPaused = card.dataset.userPaused === '1';
+
+          switchingLang = true;
+          srcEl.src = `./videos/${lang}/${v.file}`;
+          vid.load();
+          vid.addEventListener('loadedmetadata', () => {
+            if (savedTime > 0 && savedTime < vid.duration) {
+              vid.currentTime = savedTime;
+            }
+            vid.muted = !soundUnlocked || !wasFocused;
+            if (wasFocused && !wasUserPaused && !document.hidden) {
+              tryPlayWithSound(card, vid);
+            }
+            switchingLang = false;
+          }, { once: true });
+        }
+      });
+    }
+
+    function updateFocusedCard() {
+      const vpH = window.innerHeight;
+      const vpCenter = vpH * 0.5;
+      let bestIdx = -1;
+      let bestDist = Infinity;
+
+      cards.forEach((c, idx) => {
+        const frame = c.querySelector('.video-frame');
+        const rect = frame.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        const visibleH = Math.max(0, Math.min(rect.bottom, vpH) - Math.max(rect.top, 0));
+        const visibleRatio = visibleH / rect.height;
+        const center = rect.top + rect.height * 0.5;
+        const dist = Math.abs(center - vpCenter);
+
+        if (visibleRatio >= 0.55 && dist < vpH * 0.32 && dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+
+      if (bestIdx !== focusedIdx) {
+        focusedIdx = bestIdx;
+        cards.forEach((c, idx) => {
+          const vid = c.querySelector('video');
+          const pill = c.querySelector('.unmute-pill');
+          if (idx === bestIdx) {
+            c.classList.add('is-focused');
+            delete c.dataset.userPaused;
+            if (pill) pill.classList.toggle('hidden', soundUnlocked);
+            if (!document.hidden) {
+              tryPlayWithSound(c, vid);
+            }
+          } else {
+            c.classList.remove('is-focused');
+            delete c.dataset.userPaused;
+            vid.muted = true;
+            if (!vid.paused) vid.pause();
+            if (vid.readyState >= 1 && vid.currentTime > 0) {
+              vid.currentTime = 0;
+            }
+            if (pill) pill.classList.add('hidden');
+          }
+          navLinks[idx].classList.toggle('active', idx === bestIdx);
+        });
+      }
+    }
+
+    let rafPending = false;
+    function scheduleFocusUpdate() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          updateFocusedCard();
+        });
+      }
+    }
+
+    window.addEventListener('scroll', scheduleFocusUpdate, { passive: true });
+    window.addEventListener('resize', scheduleFocusUpdate, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cards.forEach((c) => {
+          const v = c.querySelector('video');
+          if (!v.paused) v.pause();
+        });
+      } else {
+        updateFocusedCard();
+        if (focusedIdx >= 0) {
+          const activeCard = cards[focusedIdx];
+          const v = activeCard.querySelector('video');
+          if (activeCard.dataset.userPaused !== '1' && v.paused) {
+            tryPlayWithSound(activeCard, v);
+          }
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      cards.forEach((c) => {
+        const v = c.querySelector('video');
+        if (!v.paused) v.pause();
+      });
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      const next = !soundUnlocked;
+      userExplicitlyMuted = !next;
+      setGlobalSound(next);
+      if (next && focusedIdx >= 0) {
+        const vid = cards[focusedIdx].querySelector('video');
+        vid.play().catch(() => {});
+      }
+    });
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      const next = currentLang === 'en' ? 'vi' : 'en';
+      userExplicitlyMuted = false;
+      if (!soundUnlocked) setGlobalSound(true);
+      applyLanguage(next, true);
+    });
+
+    applyLanguage(currentLang, false);
+    setGlobalSound(false);
+    updateFocusedCard();
+  </script>
+</body>
+</html>
