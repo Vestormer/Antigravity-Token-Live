@@ -1,0 +1,64 @@
+import esbuild from 'esbuild';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const srcDir = path.join(rootDir, 'src');
+const pluginDir = path.join(rootDir, 'plugin');
+
+fs.mkdirSync(path.join(pluginDir, 'server'), { recursive: true });
+fs.mkdirSync(path.join(pluginDir, 'assets'), { recursive: true });
+
+// 1. Bundle MCP Server (tự chứa 1 file, không cần node_modules khi cài đặt)
+await esbuild.build({
+    entryPoints: [path.join(srcDir, 'server.mjs')],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node20',
+    outfile: path.join(pluginDir, 'server', 'index.mjs'),
+    banner: {
+        js: "import { createRequire as __createRequire } from 'module'; const require = __createRequire(import.meta.url);",
+    },
+});
+
+// 2. Bundle Client JS & nhúng vào app.html
+const clientOut = await esbuild.build({
+    entryPoints: [path.join(srcDir, 'client.js')],
+    bundle: true,
+    platform: 'browser',
+    format: 'esm',
+    target: 'es2022',
+    minify: true,
+    write: false,
+});
+
+const htmlTemplate = fs.readFileSync(path.join(srcDir, 'app.html'), 'utf8');
+const bundledHtml = htmlTemplate.replace('/*__CLIENT_BUNDLE__*/', () => clientOut.outputFiles[0].text);
+fs.writeFileSync(path.join(pluginDir, 'server', 'app.html'), bundledHtml, 'utf8');
+
+// 3. Manifest & Config
+fs.writeFileSync(path.join(pluginDir, 'plugin.json'), JSON.stringify({
+    name: 'vestormer',
+    displayName: 'Vestormer Token Live',
+    version: '2.0.0',
+    author: 'Vestormer',
+    description: 'Theo dõi hạn mức Gemini (Weekly & 5-Hour Limit) theo thời gian thực với bảng Side Pane và Popup nổi Always-on-Top.',
+    logo: 'assets/logo.png',
+    suggestedPrompts: [
+        'Mở bảng theo dõi Vestormer Token Live',
+        'Kiểm tra hạn mức Gemini tuần và 5 giờ hiện tại',
+    ],
+}, null, 2), 'utf8');
+
+fs.writeFileSync(path.join(pluginDir, 'mcp_config.json'), JSON.stringify({
+    mcpServers: {
+        monitor: {
+            command: 'node',
+            args: ['${PLUGIN_ROOT}/server/index.mjs'],
+        },
+    },
+}, null, 2), 'utf8');
+
+console.log('Built Vestormer plugin ->', pluginDir);

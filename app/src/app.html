@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vestormer Token Live</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--color-background-primary, #0f1117);
+    color: var(--color-text-primary, #f1f5f9);
+    font-family: var(--font-sans, system-ui, -apple-system, Segoe UI, Roboto, sans-serif);
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 14px;
+  }
+  .container { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding-bottom: 10px; border-bottom: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.2));
+  }
+  .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.06));
+    border: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.2));
+  }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+  .live-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .live-dot.offline { background: #ef4444; }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .popup-toggle {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+    color: var(--color-text-secondary, #cbd5e1); cursor: pointer; user-select: none;
+    padding: 2px 7px; border-radius: 6px;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--color-border-primary, rgba(148, 163, 184, 0.24));
+  }
+  .switch { position: relative; display: inline-block; width: 30px; height: 16px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; border-radius: 999px; background: rgba(148, 163, 184, 0.32); transition: background-color 0.2s ease; }
+  .slider::before { content: ""; position: absolute; height: 12px; width: 12px; left: 2px; top: 2px; border-radius: 50%; background: #fff; transition: transform 0.2s ease; }
+  .switch input:checked + .slider { background: #22c55e; }
+  .switch input:checked + .slider::before { transform: translateX(14px); }
+  select, button {
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.07));
+    color: var(--color-text-primary, #f1f5f9);
+    border: 1px solid var(--color-border-primary, rgba(148, 163, 184, 0.28));
+    border-radius: 6px; padding: 3px 7px; font-size: 11.5px; cursor: pointer; font-family: inherit;
+  }
+  button:hover:not(:disabled) { background: var(--color-background-tertiary, rgba(255, 255, 255, 0.13)); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .opacity-ctrl {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
+    color: var(--color-text-secondary, #cbd5e1); padding: 2px 7px; border-radius: 6px;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--color-border-primary, rgba(148, 163, 184, 0.24));
+  }
+  .opacity-ctrl input[type="range"] { width: 64px; accent-color: #38bdf8; cursor: pointer; }
+  .opacity-val { min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+  .error-banner {
+    padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.4); color: var(--color-text-danger, #f87171); font-size: 12px;
+  }
+  .pro-gate {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+    padding: 26px 20px; border-radius: 12px;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .pro-gate-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.4px; padding: 2px 10px; border-radius: 999px;
+    color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .pro-gate-title { font-size: 15px; font-weight: 700; }
+  .pro-gate-desc { max-width: 440px; font-size: 12.5px; color: var(--color-text-secondary, #cbd5e1); line-height: 1.55; }
+  .hidden { display: none; }
+  .windows-container { display: flex; flex-direction: column; gap: 12px; }
+  .window-card {
+    border: 1px solid var(--color-border-primary, rgba(148, 163, 184, 0.22));
+    border-radius: 12px; padding: 14px 16px;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.04));
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .window-card.unavailable { opacity: 0.65; border-style: dashed; }
+  .window-header, .stats-row, .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .window-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .window-title { font-size: 14px; font-weight: 600; }
+  .status-badge { font-size: 10px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+  .window-pct { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-track { width: 100%; height: 11px; border-radius: 999px; background: var(--color-background-tertiary, rgba(148, 163, 184, 0.18)); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease, background-color 0.25s ease; }
+  .stats-row { font-size: 12px; color: var(--color-text-secondary, #cbd5e1); font-variant-numeric: tabular-nums; }
+  .meta-row { padding-top: 8px; border-top: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.14)); font-size: 11.5px; color: var(--color-text-secondary, #cbd5e1); font-variant-numeric: tabular-nums; }
+  .window-note { font-size: 11.5px; color: var(--color-text-tertiary, #94a3b8); }
+  .history-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .history-toggle {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 5px 10px; border-radius: 8px;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.03));
+    border: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.16));
+    color: var(--color-text-secondary, #cbd5e1); font-size: 11.5px;
+  }
+  .history-chevron { transition: transform 0.22s ease; display: inline-flex; }
+  .history-wrap.open .history-chevron { transform: rotate(180deg); }
+  .history-panel {
+    max-height: 0; opacity: 0; overflow: hidden;
+    transition: max-height 0.25s ease, opacity 0.2s ease;
+  }
+  .history-wrap.open .history-panel { max-height: 280px; opacity: 1; overflow-y: auto; }
+  .history-list { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-variant-numeric: tabular-nums;
+    background: var(--color-background-secondary, rgba(255, 255, 255, 0.03));
+    border: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.14));
+  }
+  .history-time { color: var(--color-text-secondary, #cbd5e1); }
+  .history-nums { display: flex; align-items: center; gap: 8px; }
+  .history-used { font-weight: 700; color: var(--color-text-warning, #f59e0b); }
+  .history-used.zero { color: var(--color-text-tertiary, #94a3b8); font-weight: 500; }
+  .history-active { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid #22c55e; color: #4ade80; }
+  .history-empty { text-align: center; padding: 10px; font-size: 11.5px; color: var(--color-text-tertiary, #94a3b8); }
+  .updated-at { font-size: 11px; color: var(--color-text-tertiary, #94a3b8); text-align: right; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <span>Vestormer Token Live</span>
+        <span class="live-pill"><span id="live-dot" class="live-dot"></span><span id="live-text">Connecting...</span></span>
+        <select id="lang-select" title="Language / Ngôn ngữ">
+          <option value="en" selected>English</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+      </div>
+      <div id="controls" class="controls">
+        <label class="popup-toggle" id="popup-toggle-wrap" title="Toggle Always-on-Top floating popup">
+          <span data-i18n="popupLabel">Popup</span>
+          <span class="switch"><input type="checkbox" id="popup-toggle-input" checked /><span class="slider"></span></span>
+        </label>
+        <label id="opacity-ctrl" class="opacity-ctrl" title="Popup background opacity (0% = transparent, 100% = default)">
+          <span data-i18n="bgLabel">Bg</span>
+          <input type="range" id="bg-opacity-slider" min="0" max="100" step="5" value="100" />
+          <span id="bg-opacity-val" class="opacity-val">100%</span>
+        </label>
+        <select id="interval-select" title="Refresh interval">
+          <option value="1">1s</option>
+          <option value="2">2s</option>
+          <option value="5" selected>5s</option>
+          <option value="10">10s</option>
+          <option value="30">30s</option>
+        </select>
+        <button id="refresh-btn" type="button">⟳ Refresh</button>
+      </div>
+    </div>
+
+    <div id="error-banner" class="error-banner hidden"></div>
+
+    <div id="pro-gate" class="pro-gate hidden">
+      <div class="pro-gate-badge">Google AI Pro</div>
+      <div class="pro-gate-title" data-i18n="proTitle">Google AI Pro Required</div>
+      <p id="pro-gate-desc" class="pro-gate-desc">Your current account does not support both quota windows (Weekly &amp; 5-Hour). Please upgrade to <strong>Google AI Pro</strong> to unlock full real-time tracking in <strong>Vestormer Token Live</strong>.</p>
+      <button id="pro-retry-btn" type="button">⟳ Check again</button>
+    </div>
+
+    <div id="windows-container" class="windows-container">
+      <div id="card-weekly" class="window-card">
+        <div class="window-header">
+          <div class="window-title-wrap">
+            <span class="window-title" data-i18n="weeklyTitle">Weekly Limit</span>
+            <span id="weekly-badge" class="status-badge">No data yet</span>
+          </div>
+          <span id="weekly-pct" class="window-pct">--.--%</span>
+        </div>
+        <div class="bar-track"><div id="weekly-bar" class="bar-fill" style="width: 0%;"></div></div>
+        <div class="stats-row">
+          <span><span data-i18n="remaining">Remaining</span>: <strong id="weekly-rem">--.--%</strong></span>
+          <span><span data-i18n="used">Used</span>: <strong id="weekly-used">--.--%</strong></span>
+        </div>
+        <div class="meta-row">
+          <span><span data-i18n="resetsIn">Resets in</span>: <strong id="weekly-cd" class="live-countdown">--</strong></span>
+          <span><span data-i18n="at">At</span>: <strong id="weekly-at">N/A</strong></span>
+        </div>
+        <div id="weekly-desc" class="window-note"></div>
+      </div>
+
+      <div id="card-fiveHour" class="window-card">
+        <div class="window-header">
+          <div class="window-title-wrap">
+            <span class="window-title" data-i18n="fiveHTitle">5-Hour Limit</span>
+            <span id="fiveHour-badge" class="status-badge">No data yet</span>
+          </div>
+          <span id="fiveHour-pct" class="window-pct">--.--%</span>
+        </div>
+        <div class="bar-track"><div id="fiveHour-bar" class="bar-fill" style="width: 0%;"></div></div>
+        <div class="stats-row">
+          <span><span data-i18n="remaining">Remaining</span>: <strong id="fiveHour-rem">--.--%</strong></span>
+          <span><span data-i18n="used">Used</span>: <strong id="fiveHour-used">--.--%</strong></span>
+        </div>
+        <div class="meta-row">
+          <span><span data-i18n="resetsIn">Resets in</span>: <strong id="fiveHour-cd" class="live-countdown">--</strong></span>
+          <span><span data-i18n="at">At</span>: <strong id="fiveHour-at">N/A</strong></span>
+        </div>
+        <div id="fiveHour-desc" class="window-note"></div>
+      </div>
+    </div>
+
+    <div id="history-wrap" class="history-wrap">
+      <button id="history-toggle" class="history-toggle" type="button" title="View Weekly % session history">
+        <span class="history-chevron">
+          <svg width="14" height="8" viewBox="0 0 14 8" fill="none"><path d="M1 1.5L7 6.5L13 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span id="history-summary">Session History (% Weekly)</span>
+      </button>
+      <div class="history-panel">
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </div>
+
+    <div id="updated-at" class="updated-at"></div>
+  </div>
+  <script type="module">
+/*__CLIENT_BUNDLE__*/
+  </script>
+</body>
+</html>

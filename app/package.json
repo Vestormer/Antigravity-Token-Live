@@ -1,0 +1,19 @@
+{
+  "name": "vestormer",
+  "version": "2.0.0",
+  "description": "Vestormer — Real-time Gemini Quota Monitor (Weekly & 5-Hour Limit) for Antigravity with Always-on-Top Floating Widget.",
+  "author": "Vestormer",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "latest",
+    "@modelcontextprotocol/sdk": "latest"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.2"
+  }
+}
