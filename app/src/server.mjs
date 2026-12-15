@@ -12,7 +12,7 @@ import {
     ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { fetchLiveGeminiQuota } from './quota.mjs';
-import { ensureHistoryFile, finalizeActiveSession, getHistoryList, recordWeeklyTick } from './history.mjs';
+import { ensureHistoryFile, finalizeActiveSession, getHistoryList, hasPendingRun, recordWeeklyTick } from './history.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://vestormer/app.html';
@@ -27,6 +27,7 @@ let lastWeeklyPct = null;
 let widgetLaunched = false;
 let retryTimer = null;
 let finalized = false;
+let lastClientPollAt = 0;
 
 function formatNow() {
     const d = new Date();
@@ -123,18 +124,19 @@ function processQuota(data) {
     const wPct = data.windows?.weekly?.available ? data.windows.weekly.remainingPercentage : null;
     if (typeof wPct === 'number') {
         lastWeeklyPct = wPct;
-        return recordWeeklyTick(key, lastLsPid, wPct, timeStr);
+        return recordWeeklyTick(key, lastLsPid, wPct, timeStr, data.runningAgents);
     }
     return getHistoryList(key);
 }
 
 async function getQuotaPayload() {
+    lastClientPollAt = Date.now();
     const st = readState();
     const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
     try {
         const data = await fetchLiveGeminiQuota();
         const history = processQuota(data);
-        const { accountKey: _, ...safeData } = data;
+        const { accountKey: _, runningAgents: __, ...safeData } = data;
         return { ...safeData, popup, history };
     } catch (err) {
         return {
@@ -275,11 +277,19 @@ async function shutdownSession(exitAfter = false) {
 await server.connect(new StdioServerTransport());
 void initSessionTracking();
 
-setInterval(async () => {
-    try {
-        processQuota(await fetchLiveGeminiQuota());
-    } catch { /* ignore background poll errors */ }
-}, 30000).unref();
+function scheduleBgPoll() {
+    const delay = hasPendingRun(lastAccountKey) ? 2000 : 5000;
+    const timer = setTimeout(async () => {
+        try {
+            if (Date.now() - lastClientPollAt >= 1800) {
+                processQuota(await fetchLiveGeminiQuota());
+            }
+        } catch { /* ignore background poll errors */ }
+        if (!finalized) scheduleBgPoll();
+    }, delay);
+    timer.unref();
+}
+scheduleBgPoll();
 
 process.stdin.on('end', () => void shutdownSession(true));
 process.stdin.on('close', () => void shutdownSession(true));

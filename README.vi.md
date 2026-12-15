@@ -12,6 +12,13 @@ Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-To
 
 > 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Cài Đặt (.zip)](https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip)**
 
+> [!WARNING]
+> **Cập Nhật Mới (15/12/2026) — Lịch Sử Theo Ngày & Theo Dõi Từng Đợt Lệnh Con:**
+> - **Gom nhóm theo ngày:** Tự chia lịch sử thành *Hôm nay*, *Hôm qua*, *Trước đó · dd/MM/yyyy* (song ngữ EN/VI).
+> - **Theo dõi từng đợt tiêu thụ con (`Đang tiêu thụ` / `Đã dừng`):** Bấm vào dòng phiên mẹ để xem từng câu lệnh đốt bao nhiêu `% Tuần` (trích 6 từ đầu cục bộ từ `transcript.jsonl`, tự chốt sau 6 giây nghỉ tay hoặc tách đợt ngay khi gửi lệnh tiếp).
+> - **Huy hiệu lệnh song song & nút `(i)` cho `0.00%`:** Khi 2+ Agent chạy cùng lúc hiện huy hiệu số (`2`, `3`...) bấm/rê chuột xem danh sách lệnh; đợt `0.00%` có nút `(i)` giải thích hao hụt `< 0.01%` hoặc độ trễ đồng bộ máy chủ.
+> - **Poll nền động (`2s` / `5s`):** Tự tăng tốc `2s` khi có Agent chạy và giãn `5s` lúc rảnh — đóng Side Pane chỉ mở Popup nổi vẫn ghi lịch sử con chuẩn xác.
+
 > [!IMPORTANT]
 > **Yêu cầu Google AI Pro:** Toàn bộ chương trình **Vestormer Token Live** (bao gồm bảng điều khiển chính, lịch sử phiên và Popup nổi) chỉ hoạt động với tài khoản **Google AI Pro** có đủ 2 cửa sổ hạn mức Tuần & 5 Giờ. **Không hỗ trợ tài khoản Google Free.**
 
@@ -80,8 +87,8 @@ Không cần cài `npm` hay cấu hình thủ công:
 ## 🔒 Bảo Mật & Quyền Riêng Tư
 
 - **100% Cục Bộ (`127.0.0.1`):**
-  - Tự động đọc thông tin kết nối cục bộ từ `~/.gemini/antigravity/daemon/hub_*.json` (ưu tiên PID đang chạy) và chỉ gọi trực tiếp các API nội bộ (`RetrieveUserQuotaSummary` với `{"forceRefresh": true}` và `GetUserStatus`).
-  - Không gửi dữ liệu ra máy chủ bên ngoài, không theo dõi hay thu thập telemetry.
+  - Tự động đọc thông tin kết nối cục bộ từ `~/.gemini/antigravity/daemon/hub_*.json` (ưu tiên PID đang chạy) và chỉ gọi trực tiếp các API nội bộ (`RetrieveUserQuotaSummary` với `{"forceRefresh": true}`, `GetUserStatus` và `ConversationService/ListConversations`).
+  - Chỉ đọc cục bộ phần cuối tệp `transcript.jsonl` để trích 6 từ đầu câu lệnh vào `History.json`. Không gửi dữ liệu ra máy chủ ngoài, không tốn thêm token AI, không thu thập telemetry.
 - **Tuyệt Đối Không Lưu Email Thật (Ẩn Danh Hóa SHA-256):**
   - Email tài khoản chỉ được băm cục bộ bằng **SHA-256 (lấy 12 ký tự đầu)** làm khóa `accountKey` để tách riêng lịch sử phiên giữa các tài khoản.
   - **Tuyệt đối không lưu địa chỉ email thật vào `History.json` hay `vestormer-state.json`, và tuyệt đối không gửi email hay mã hash xuống giao diện người dùng (UI).**

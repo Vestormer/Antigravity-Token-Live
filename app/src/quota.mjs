@@ -4,6 +4,99 @@ import os from 'os';
 import path from 'path';
 
 let cachedEndpoint = null;
+const promptCache = new Map();
+const CHUNK_BYTES = 65536;
+const MAX_BACK_BYTES = 524288;
+
+function clipWords(text, max = 6) {
+    const clean = String(text || '').replace(/@\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    const words = clean.split(' ');
+    return words.length > max ? `${words.slice(0, max).join(' ')}...` : clean;
+}
+
+function parseUserInputFromTail(tail) {
+    const lines = tail.split('\n');
+    for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i].trim();
+        if (!line || !line.includes('"USER_INPUT"')) continue;
+        try {
+            const row = JSON.parse(line);
+            if (row?.type !== 'USER_INPUT' || typeof row.content !== 'string') continue;
+            const stepIdx = typeof row.step_index === 'number' ? row.step_index : null;
+            const reqMatch = row.content.match(/<USER_REQUEST>\s*([\s\S]*?)(?:<\/USER_REQUEST>|$)/);
+            const rawReq = reqMatch ? reqMatch[1] : row.content;
+            const prompt = clipWords(rawReq, 6) || (/uploaded \d+ image/i.test(row.content) ? '__IMG__' : '');
+            return { stepIdx, prompt };
+        } catch { /* ignore partial first line */ }
+    }
+    return null;
+}
+
+async function readLatestPrompt(convId, fallbackTitle) {
+    const tPath = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', convId, '.system_generated', 'logs', 'transcript.jsonl');
+    try {
+        const st = await fs.stat(tPath);
+        const cached = promptCache.get(convId);
+        if (cached && cached.mtimeMs === st.mtimeMs && cached.size === st.size) {
+            return { stepIdx: cached.stepIdx, prompt: cached.prompt };
+        }
+        const maxSpan = cached?.prompt ? CHUNK_BYTES : Math.min(st.size, MAX_BACK_BYTES);
+        const fh = await fs.open(tPath, 'r');
+        let found = null;
+        try {
+            let offset = st.size;
+            let carry = '';
+            let scanned = 0;
+            while (offset > 0 && scanned < maxSpan && !found) {
+                const len = Math.min(CHUNK_BYTES, offset);
+                offset -= len;
+                scanned += len;
+                const buf = Buffer.allocUnsafe(len);
+                await fh.read(buf, 0, len, offset);
+                const chunk = buf.toString('utf8') + carry;
+                found = parseUserInputFromTail(chunk);
+                const nl = chunk.indexOf('\n');
+                carry = nl >= 0 ? chunk.slice(0, nl) : chunk;
+            }
+        } finally {
+            await fh.close();
+        }
+        const result = found && (found.prompt || found.stepIdx != null)
+            ? { stepIdx: found.stepIdx, prompt: found.prompt || clipWords(fallbackTitle, 6) }
+            : (cached?.prompt ? { stepIdx: cached.stepIdx, prompt: cached.prompt } : { stepIdx: null, prompt: clipWords(fallbackTitle, 6) });
+        promptCache.set(convId, { mtimeMs: st.mtimeMs, size: st.size, ...result });
+        return result;
+    } catch {
+        return { stepIdx: null, prompt: clipWords(fallbackTitle, 6) };
+    }
+}
+
+async function fetchRunningAgents(ep, signal) {
+    try {
+        const res = await fetch(`http://${ep.address}/product.v1.ConversationService/ListConversations`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Connect-Protocol-Version': '1',
+                'x-antigravity-csrf-token': ep.csrfToken,
+            },
+            body: '{"pageSize":20,"includeArchived":false}',
+            signal,
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const active = (data?.conversations || []).filter(
+            (c) => c?.state?.runState === 'RUN_STATE_RUNNING' || c?.state?.runState === 'RUN_STATE_CANCELLING',
+        );
+        return Promise.all(active.map(async (c) => {
+            const info = await readLatestPrompt(c.id, c?.annotations?.title || c?.state?.summary || '');
+            return { id: c.id, stepIdx: info.stepIdx, prompt: info.prompt };
+        }));
+    } catch {
+        return [];
+    }
+}
 
 function hashAccount(email) {
     const clean = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -104,13 +197,14 @@ export async function fetchLiveGeminiQuota() {
 
     let summary = null;
     let accountKey = null;
+    let runningAgents = [];
     let lastErr = null;
     for (const ep of endpoints) {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 5000);
         try {
             const hdr = { 'Content-Type': 'application/json', 'x-codeium-csrf-token': ep.csrfToken };
-            const [res, statusData] = await Promise.all([
+            const [res, statusData, agents] = await Promise.all([
                 fetch(`http://${ep.address}/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary`, {
                     method: 'POST', headers: hdr, body: '{"forceRefresh":true}', signal: ctrl.signal,
                 }),
@@ -119,10 +213,12 @@ export async function fetchLiveGeminiQuota() {
                     body: '{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en"}}',
                     signal: ctrl.signal,
                 }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+                fetchRunningAgents(ep, ctrl.signal),
             ]);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             summary = await res.json();
             accountKey = hashAccount(statusData?.userStatus?.email);
+            runningAgents = agents;
             cachedEndpoint = ep;
             break;
         } catch (err) {
@@ -157,6 +253,7 @@ export async function fetchLiveGeminiQuota() {
         connected: true,
         lsPid: cachedEndpoint?.pid || null,
         accountKey,
+        runningAgents,
         requiresPro: !(weekly?.available && fiveHour?.available),
         fetchedAtLocal: formatLocalTime(new Date(now)),
         windows: {

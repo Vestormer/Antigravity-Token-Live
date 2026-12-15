@@ -25,6 +25,7 @@ const ui = {
     historyToggle: $('history-toggle'),
     historySummary: $('history-summary'),
     historyList: $('history-list'),
+    runTooltip: $('run-tooltip'),
 };
 
 const STATUS_COLOR = {
@@ -50,6 +51,9 @@ const I18N = {
         readErr: 'Unable to read local quota data.', updated: 'Updated',
         histTitle: 'Session History (% Weekly)', histEmpty: 'No session history yet.',
         histActive: 'Active', histReset: 'Weekly reset',
+        dayToday: 'Today', dayYesterday: 'Yesterday', dayEarlier: 'Earlier',
+        runConsuming: 'Consuming', runStopped: 'Stopped', runEmpty: 'No consumption runs yet.', runImg: '[Image]',
+        zeroInfo: 'Small drop not recorded because this run used too little (< 0.01%), or because multiple Google servers hold quota data that isn\'t synced yet — each check may hit a different server, causing minor discrepancies.',
         proTitle: 'Google AI Pro Required',
         proDesc: 'Your current account does not support both quota windows (Weekly &amp; 5-Hour). Please upgrade to <strong>Google AI Pro</strong> to unlock full real-time tracking in <strong>Vestormer Token Live</strong>.',
         popupTip: 'Toggle Always-on-Top floating popup', bgTip: 'Popup opacity (0% = transparent, 100% = default)', intervalTip: 'Refresh interval', histTip: 'View Weekly % session history',
@@ -67,6 +71,9 @@ const I18N = {
         readErr: 'Không đọc được dữ liệu cục bộ.', updated: 'Cập nhật',
         histTitle: 'Lịch sử phiên (% Tuần)', histEmpty: 'Chưa có dữ liệu phiên nào.',
         histActive: 'Đang mở', histReset: 'Đã reset tuần',
+        dayToday: 'Hôm nay', dayYesterday: 'Hôm qua', dayEarlier: 'Trước đó',
+        runConsuming: 'Đang tiêu thụ', runStopped: 'Đã dừng', runEmpty: 'Chưa có hoạt động tiêu thụ nào.', runImg: '[Ảnh]',
+        zeroInfo: 'Không đo được mức giảm nhỏ vì lệnh tốn quá ít (dưới 0.01%), hoặc do nhiều máy chủ Google cùng lưu hạn mức nhưng chưa kịp đồng bộ với nhau — mỗi lần kiểm tra có thể nhận số từ một máy chủ khác nhau nên phát sinh chênh lệch nhỏ.',
         proTitle: 'Cần gói Google AI Pro',
         proDesc: 'Tài khoản hiện tại chưa hỗ trợ đầy đủ 2 cửa sổ hạn mức (Tuần &amp; 5 Giờ). Vui lòng nâng cấp lên gói <strong>Google AI Pro</strong> để <strong>Vestormer Token Live</strong> hoạt động đầy đủ và theo dõi theo thời gian thực.',
         popupTip: 'Bật / Tắt cửa sổ nổi Always-on-Top', bgTip: 'Độ mờ nền (0% = trong suốt, 100% = mặc định)', intervalTip: 'Chu kỳ cập nhật', histTip: 'Xem lịch sử phiên dùng % Tuần',
@@ -79,9 +86,10 @@ let pollTimer = null;
 let isPolling = false;
 let lastData = null;
 let lastHistoryKey = '';
+const expandedSessions = new Set();
 
 const t = () => I18N[lang] || I18N.en;
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function applyLang(nextLang) {
     lang = nextLang === 'vi' ? 'vi' : 'en';
@@ -110,6 +118,72 @@ function shortTime(str) {
     return m ? `${m[4]} ${m[3]}/${m[2]}/${m[1]}` : str;
 }
 
+function clockTime(str) {
+    const m = String(str || '').match(/\s+(\d{2}:\d{2})/);
+    return m ? m[1] : '--:--';
+}
+
+function runDuration(startStr, endStr) {
+    const t1 = Date.parse(String(startStr || '').replace(' ', 'T'));
+    const t2 = Date.parse(String(endStr || '').replace(' ', 'T'));
+    if (Number.isNaN(t1) || Number.isNaN(t2) || t2 <= t1) return '0s';
+    const sec = Math.floor((t2 - t1) / 1000);
+    if (sec < 60) return `${sec}s`;
+    const m = Math.floor(sec / 60);
+    const h = Math.floor(m / 60);
+    return h > 0 ? `${h}h ${m % 60}m` : `${m}m`;
+}
+
+function dayLabel(dateStr, d) {
+    const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return d.dayEarlier;
+    const now = new Date();
+    const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const ymd = `${m[1]}-${m[2]}-${m[3]}`;
+    const dmy = `${m[3]}/${m[2]}/${m[1]}`;
+    if (ymd === fmt(now)) return `${d.dayToday} · ${dmy}`;
+    if (ymd === fmt(yest)) return `${d.dayYesterday} · ${dmy}`;
+    return `${d.dayEarlier} · ${dmy}`;
+}
+
+function fmtPrompt(p, d) {
+    return p === '__IMG__' ? d.runImg : p;
+}
+
+function renderRunRow(r, d) {
+    const start = esc(clockTime(r.startAt));
+    const consuming = r.status === 'consuming';
+    const end = consuming ? '...' : esc(clockTime(r.endAt));
+    const dur = esc(runDuration(r.startAt, r.endAt));
+    const statusCls = consuming ? 'run-status consuming' : 'run-status stopped';
+    const statusText = consuming ? d.runConsuming : d.runStopped;
+    const prompts = (Array.isArray(r.prompts) ? r.prompts : []).map((p) => fmtPrompt(p, d)).filter(Boolean);
+    let mid = '';
+    if (prompts.length > 1) {
+        const packed = esc(JSON.stringify(prompts));
+        mid = `<span class="run-count-badge" data-prompts="${packed}">${prompts.length}</span>`;
+    } else if (prompts.length === 1) {
+        mid = `<span class="run-prompt" title="${esc(prompts[0])}">${esc(prompts[0])}</span>`;
+    }
+    const used = Number(r.usedWeekly) || 0;
+    const endPct = Number(r.endWeekly);
+    const startPct = endPct > Number(r.startWeekly) ? endPct : Number(r.startWeekly);
+    const usedText = used > 0 ? `-${used.toFixed(2)}%` : '0.00%';
+    const usedCls = used > 0 ? 'history-used' : 'history-used zero';
+    const range = `${startPct.toFixed(2)}% → ${endPct.toFixed(2)}%`;
+    const infoBtn = !consuming && used <= 0 ? '<button type="button" class="run-info-btn" aria-label="Info">i</button>' : '';
+    return `<div class="history-run">
+        <div class="run-left">
+            <span class="run-time">${start} → ${end}</span>
+            <span class="run-dur">(${dur})</span>
+            ${mid}
+            <span class="${statusCls}">${statusText}</span>
+        </div>
+        <span class="history-nums">${infoBtn}<span>${range}</span><span class="${usedCls}">${usedText}</span></span>
+    </div>`;
+}
+
 function renderHistory(list) {
     const items = Array.isArray(list) ? list : [];
     const d = t();
@@ -123,7 +197,14 @@ function renderHistory(list) {
         return;
     }
 
+    let lastDay = '';
     ui.historyList.innerHTML = items.map((s) => {
+        const day = String(s.startAt || '').slice(0, 10);
+        const dayHdr = day && day !== lastDay ? `<div class="history-day-label">${esc(dayLabel(s.startAt, d))}</div>` : '';
+        lastDay = day;
+
+        const sid = `${s.startAt || ''}|${s.lsPid ?? ''}`;
+        const isOpen = expandedSessions.has(sid);
         const start = esc(shortTime(s.startAt));
         const end = s.active ? `<span class="history-active">${d.histActive}</span>` : esc(shortTime(s.endAt));
         const used = Number(s.usedWeekly) || 0;
@@ -131,11 +212,19 @@ function renderHistory(list) {
         const usedText = isReset ? d.histReset : (used > 0 ? `-${used.toFixed(2)}%` : '0.00%');
         const usedCls = used > 0 && !isReset ? 'history-used' : 'history-used zero';
         const range = `${Number(s.startWeekly).toFixed(2)}% → ${Number(s.endWeekly).toFixed(2)}%`;
-        return `<div class="history-item">
-            <span class="history-time">${start} → ${end}</span>
-            <span class="history-nums"><span>${range}</span><span class="${usedCls}">${usedText}</span></span>
+        const runsHtml = Array.isArray(s.runs) && s.runs.length
+            ? s.runs.map((r) => renderRunRow(r, d)).join('')
+            : `<div class="run-empty">${d.runEmpty}</div>`;
+
+        return `${dayHdr}<div class="history-group${isOpen ? ' expanded' : ''}" data-sid="${esc(sid)}">
+            <div class="history-item">
+                <span class="history-time">${start} → ${end}</span>
+                <span class="history-nums"><span>${range}</span><span class="${usedCls}">${usedText}</span></span>
+            </div>
+            <div class="history-runs">${runsHtml}</div>
         </div>`;
     }).join('');
+    if (pinnedBtn && !pinnedBtn.isConnected) hideTooltip();
 }
 
 function formatCountdown(iso) {
@@ -344,6 +433,67 @@ ui.langSelect.addEventListener('change', (e) => {
 ui.refreshBtn.addEventListener('click', () => { void syncConfig({ forceRefresh: true }); void pollNow(true); });
 ui.proRetryBtn.addEventListener('click', () => void pollNow(true));
 ui.historyToggle.addEventListener('click', () => ui.historyWrap.classList.toggle('open'));
+let pinnedBtn = null;
+function promptsHtml(badge) {
+    try {
+        const arr = JSON.parse(badge.getAttribute('data-prompts') || '[]');
+        return arr.length ? arr.map((p) => `<div>• ${esc(p)}</div>`).join('') : '';
+    } catch { return ''; }
+}
+function showTooltip(anchor, html, isList = false) {
+    ui.runTooltip.className = `run-tooltip${isList ? ' list' : ''}`;
+    ui.runTooltip.innerHTML = html;
+    const r = anchor.getBoundingClientRect();
+    const tt = ui.runTooltip.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - tt.width - 8, isList ? r.left : r.right - tt.width));
+    const top = r.top - tt.height - 6 > 8 ? r.top - tt.height - 6 : r.bottom + 6;
+    ui.runTooltip.style.left = `${left}px`;
+    ui.runTooltip.style.top = `${top}px`;
+}
+function hideTooltip() {
+    ui.runTooltip.classList.add('hidden');
+    if (pinnedBtn) { pinnedBtn.classList.remove('active'); pinnedBtn = null; }
+}
+
+ui.historyList.addEventListener('click', (e) => {
+    const infoBtn = e.target.closest('.run-info-btn');
+    const badge = e.target.closest('.run-count-badge');
+    const btn = infoBtn || badge;
+    if (btn) {
+        e.stopPropagation();
+        const same = pinnedBtn === btn;
+        hideTooltip();
+        if (!same) {
+            const html = infoBtn ? esc(t().zeroInfo) : promptsHtml(badge);
+            if (!html) return;
+            pinnedBtn = btn;
+            btn.classList.add('active');
+            showTooltip(btn, html, Boolean(badge));
+        }
+        return;
+    }
+    const item = e.target.closest('.history-item');
+    if (!item) return;
+    const grp = item.closest('.history-group');
+    const sid = grp?.getAttribute('data-sid');
+    if (!sid) return;
+    if (expandedSessions.has(sid)) expandedSessions.delete(sid);
+    else expandedSessions.add(sid);
+    grp.classList.toggle('expanded');
+});
+ui.historyList.addEventListener('mouseover', (e) => {
+    if (pinnedBtn) return;
+    const badge = e.target.closest('.run-count-badge');
+    if (!badge) return;
+    const html = promptsHtml(badge);
+    if (html) showTooltip(badge, html, true);
+});
+ui.historyList.addEventListener('mouseout', (e) => {
+    if (e.target.closest('.run-count-badge') && !pinnedBtn) hideTooltip();
+});
+document.addEventListener('click', (e) => {
+    if (pinnedBtn && !e.target.closest('.run-info-btn, .run-count-badge')) hideTooltip();
+});
 ui.popupToggle.addEventListener('change', (e) => void syncConfig({ enabled: Boolean(e.target.checked) }));
 let opacityTimer = null;
 ui.bgOpacitySlider.addEventListener('input', (e) => {

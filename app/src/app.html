@@ -110,17 +110,76 @@
   }
   .history-wrap.open .history-panel { max-height: 280px; opacity: 1; overflow-y: auto; }
   .history-list { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+  .history-day-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px;
+    color: var(--color-text-tertiary, #94a3b8); padding: 4px 2px 1px;
+  }
+  .history-group { display: flex; flex-direction: column; }
   .history-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-variant-numeric: tabular-nums;
     background: var(--color-background-secondary, rgba(255, 255, 255, 0.03));
     border: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.14));
+    cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .history-item:hover {
+    background: var(--color-background-tertiary, rgba(255, 255, 255, 0.07));
+    border-color: rgba(148, 163, 184, 0.28);
   }
   .history-time { color: var(--color-text-secondary, #cbd5e1); }
   .history-nums { display: flex; align-items: center; gap: 8px; }
   .history-used { font-weight: 700; color: var(--color-text-warning, #f59e0b); }
   .history-used.zero { color: var(--color-text-tertiary, #94a3b8); font-weight: 500; }
   .history-active { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid #22c55e; color: #4ade80; }
+  .history-runs {
+    display: none; flex-direction: column; gap: 4px;
+    margin: 4px 0 2px 12px; padding-left: 10px;
+    border-left: 1.5px solid rgba(148, 163, 184, 0.22);
+  }
+  .history-group.expanded .history-runs { display: flex; }
+  .history-run {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    padding: 5px 8px; border-radius: 6px; font-size: 11px; font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(148, 163, 184, 0.11);
+  }
+  .run-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1; }
+  .run-time { color: var(--color-text-secondary, #cbd5e1); white-space: nowrap; }
+  .run-dur { color: var(--color-text-tertiary, #94a3b8); font-size: 10.5px; white-space: nowrap; }
+  .run-prompt {
+    color: var(--color-text-primary, #e2e8f0); opacity: 0.88;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px;
+  }
+  .run-count-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 17px; padding: 0 5px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; cursor: pointer;
+    color: #38bdf8; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+  .run-count-badge:hover, .run-count-badge.active {
+    background: rgba(56, 189, 248, 0.28); border-color: rgba(56, 189, 248, 0.85);
+  }
+  .run-status { font-size: 9.5px; font-weight: 600; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+  .run-status.consuming { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.1); }
+  .run-status.stopped { color: var(--color-text-tertiary, #94a3b8); border: 1px solid rgba(148, 163, 184, 0.3); }
+  .run-info-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px; padding: 0; border-radius: 50%;
+    font-size: 9.5px; font-weight: 700; font-style: italic; line-height: 1;
+    color: var(--color-text-tertiary, #94a3b8);
+    background: transparent; border: 1px solid rgba(148, 163, 184, 0.45);
+  }
+  .run-info-btn:hover, .run-info-btn.active {
+    color: #38bdf8; border-color: rgba(56, 189, 248, 0.7); background: rgba(56, 189, 248, 0.12);
+  }
+  .run-empty { font-size: 11px; color: var(--color-text-tertiary, #94a3b8); padding: 4px 6px; }
+  .run-tooltip {
+    position: fixed; z-index: 9999; pointer-events: none;
+    max-width: 290px; padding: 7px 9px; border-radius: 8px; font-size: 11px; line-height: 1.45;
+    background: #111827; color: #f1f5f9;
+    border: 1px solid rgba(56, 189, 248, 0.45); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+  .run-tooltip.list div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .history-empty { text-align: center; padding: 10px; font-size: 11.5px; color: var(--color-text-tertiary, #94a3b8); }
   .updated-at { font-size: 11px; color: var(--color-text-tertiary, #94a3b8); text-align: right; }
 </style>
@@ -222,6 +281,7 @@
 
     <div id="updated-at" class="updated-at"></div>
   </div>
+  <div id="run-tooltip" class="run-tooltip hidden"></div>
   <script type="module">
 /*__CLIENT_BUNDLE__*/
   </script>

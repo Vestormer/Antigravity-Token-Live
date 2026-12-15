@@ -12,6 +12,13 @@ A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-
 
 > 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Vestormer-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Installer (.zip)](https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip)**
 
+> [!WARNING]
+> **What's New (Dec 15, 2026) — Per-Day History & Per-Prompt Run Tracking:**
+> - **Grouped by Day:** Automatically groups sessions into *Today*, *Yesterday*, and *Earlier · dd/MM/yyyy* (EN & VI).
+> - **Per-Prompt Sub-Runs (`Consuming` / `Stopped`):** Click any session row to inspect exact `% Weekly` usage per prompt (6-word preview read locally from `transcript.jsonl`, smart 6s settle window & auto-split for back-to-back prompts).
+> - **Parallel Agent Badge & `0.00%` Info:** Overlapping runs display a clickable count badge (`2`, `3`...) listing active prompts; `0.00%` runs include an `(i)` tip explaining sub-0.01% usage or backend sync delay.
+> - **Dynamic Background Polling (`2s` / `5s`):** Polls every `2s` while Agents run and relaxes to `5s` when idle — accurate even when only the Floating Popup is open.
+
 > [!IMPORTANT]
 > **Google AI Pro Required:** The entire **Vestormer Token Live** plugin (both the main dashboard, session history, and floating popup) requires a **Google AI Pro** account with both Weekly & 5-Hour quota windows. **Google Free accounts are not supported.**
 
@@ -80,8 +87,8 @@ To remove the plugin completely (while keeping `History.json`), double-click **`
 ## 🔒 Security & Privacy
 
 - **100% Local-Only (`127.0.0.1`):**
-  - Auto-discovers the local Antigravity daemon from `~/.gemini/antigravity/daemon/hub_*.json` (prioritizing alive PIDs) and queries only local endpoints (`RetrieveUserQuotaSummary` with `{"forceRefresh": true}` and `GetUserStatus`).
-  - Zero external server requests, zero analytics, zero telemetry.
+  - Auto-discovers the local Antigravity daemon from `~/.gemini/antigravity/daemon/hub_*.json` (prioritizing alive PIDs) and queries only local endpoints (`RetrieveUserQuotaSummary` with `{"forceRefresh": true}`, `GetUserStatus`, and `ConversationService/ListConversations`).
+  - Reads only the tail of local `transcript.jsonl` to extract a 6-word prompt preview for `History.json`. Zero external server requests, zero AI tokens consumed, zero analytics, zero telemetry.
 - **Zero Raw Email Storage (SHA-256 Anonymization):**
   - Your account email is hashed locally using **SHA-256 (first 12 hex characters)** purely as an internal `accountKey` to separate session history per account.
   - **Raw email addresses are never written to `History.json` or `vestormer-state.json`, and neither email nor `accountKey` is ever sent to the frontend UI.**

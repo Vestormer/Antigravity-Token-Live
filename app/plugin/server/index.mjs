@@ -17048,6 +17048,94 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 var cachedEndpoint = null;
+var promptCache = /* @__PURE__ */ new Map();
+var CHUNK_BYTES = 65536;
+var MAX_BACK_BYTES = 524288;
+function clipWords(text, max = 6) {
+  const clean = String(text || "").replace(/@\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const words = clean.split(" ");
+  return words.length > max ? `${words.slice(0, max).join(" ")}...` : clean;
+}
+function parseUserInputFromTail(tail) {
+  const lines = tail.split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim();
+    if (!line || !line.includes('"USER_INPUT"')) continue;
+    try {
+      const row = JSON.parse(line);
+      if (row?.type !== "USER_INPUT" || typeof row.content !== "string") continue;
+      const stepIdx = typeof row.step_index === "number" ? row.step_index : null;
+      const reqMatch = row.content.match(/<USER_REQUEST>\s*([\s\S]*?)(?:<\/USER_REQUEST>|$)/);
+      const rawReq = reqMatch ? reqMatch[1] : row.content;
+      const prompt = clipWords(rawReq, 6) || (/uploaded \d+ image/i.test(row.content) ? "__IMG__" : "");
+      return { stepIdx, prompt };
+    } catch {
+    }
+  }
+  return null;
+}
+async function readLatestPrompt(convId, fallbackTitle) {
+  const tPath = path.join(os.homedir(), ".gemini", "antigravity", "brain", convId, ".system_generated", "logs", "transcript.jsonl");
+  try {
+    const st = await fs.stat(tPath);
+    const cached2 = promptCache.get(convId);
+    if (cached2 && cached2.mtimeMs === st.mtimeMs && cached2.size === st.size) {
+      return { stepIdx: cached2.stepIdx, prompt: cached2.prompt };
+    }
+    const maxSpan = cached2?.prompt ? CHUNK_BYTES : Math.min(st.size, MAX_BACK_BYTES);
+    const fh = await fs.open(tPath, "r");
+    let found = null;
+    try {
+      let offset = st.size;
+      let carry = "";
+      let scanned = 0;
+      while (offset > 0 && scanned < maxSpan && !found) {
+        const len = Math.min(CHUNK_BYTES, offset);
+        offset -= len;
+        scanned += len;
+        const buf = Buffer.allocUnsafe(len);
+        await fh.read(buf, 0, len, offset);
+        const chunk = buf.toString("utf8") + carry;
+        found = parseUserInputFromTail(chunk);
+        const nl = chunk.indexOf("\n");
+        carry = nl >= 0 ? chunk.slice(0, nl) : chunk;
+      }
+    } finally {
+      await fh.close();
+    }
+    const result = found && (found.prompt || found.stepIdx != null) ? { stepIdx: found.stepIdx, prompt: found.prompt || clipWords(fallbackTitle, 6) } : cached2?.prompt ? { stepIdx: cached2.stepIdx, prompt: cached2.prompt } : { stepIdx: null, prompt: clipWords(fallbackTitle, 6) };
+    promptCache.set(convId, { mtimeMs: st.mtimeMs, size: st.size, ...result });
+    return result;
+  } catch {
+    return { stepIdx: null, prompt: clipWords(fallbackTitle, 6) };
+  }
+}
+async function fetchRunningAgents(ep, signal) {
+  try {
+    const res = await fetch(`http://${ep.address}/product.v1.ConversationService/ListConversations`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Connect-Protocol-Version": "1",
+        "x-antigravity-csrf-token": ep.csrfToken
+      },
+      body: '{"pageSize":20,"includeArchived":false}',
+      signal
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const active = (data?.conversations || []).filter(
+      (c) => c?.state?.runState === "RUN_STATE_RUNNING" || c?.state?.runState === "RUN_STATE_CANCELLING"
+    );
+    return Promise.all(active.map(async (c) => {
+      const info = await readLatestPrompt(c.id, c?.annotations?.title || c?.state?.summary || "");
+      return { id: c.id, stepIdx: info.stepIdx, prompt: info.prompt };
+    }));
+  } catch {
+    return [];
+  }
+}
 function hashAccount(email2) {
   const clean = typeof email2 === "string" ? email2.trim().toLowerCase() : "";
   return clean ? crypto.createHash("sha256").update(clean).digest("hex").slice(0, 12) : null;
@@ -17137,13 +17225,14 @@ async function fetchLiveGeminiQuota() {
   }
   let summary = null;
   let accountKey = null;
+  let runningAgents = [];
   let lastErr = null;
   for (const ep of endpoints) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5e3);
     try {
       const hdr = { "Content-Type": "application/json", "x-codeium-csrf-token": ep.csrfToken };
-      const [res, statusData] = await Promise.all([
+      const [res, statusData, agents] = await Promise.all([
         fetch(`http://${ep.address}/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary`, {
           method: "POST",
           headers: hdr,
@@ -17155,11 +17244,13 @@ async function fetchLiveGeminiQuota() {
           headers: hdr,
           body: '{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en"}}',
           signal: ctrl.signal
-        }).then((r) => r.ok ? r.json() : null).catch(() => null)
+        }).then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetchRunningAgents(ep, ctrl.signal)
       ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       summary = await res.json();
       accountKey = hashAccount(statusData?.userStatus?.email);
+      runningAgents = agents;
       cachedEndpoint = ep;
       break;
     } catch (err) {
@@ -17191,6 +17282,7 @@ async function fetchLiveGeminiQuota() {
     connected: true,
     lsPid: cachedEndpoint?.pid || null,
     accountKey,
+    runningAgents,
     requiresPro: !(weekly?.available && fiveHour?.available),
     fetchedAtLocal: formatLocalTime(new Date(now)),
     windows: {
@@ -17207,7 +17299,23 @@ import path2 from "path";
 var STATE_FILE = path2.join(os2.homedir(), ".gemini", "antigravity", "vestormer-state.json");
 var FALLBACK_HISTORY = path2.join(os2.homedir(), ".gemini", "antigravity", "History.json");
 var MAX_ENTRIES = 100;
+var MAX_RUNS = 100;
+var SETTLE_MS = 6e3;
+var trackers = /* @__PURE__ */ new Map();
 var keyOf = (k) => typeof k === "string" && k.trim() ? k.trim() : "default";
+function getTracker(key) {
+  let tr = trackers.get(key);
+  if (!tr) {
+    tr = { idleSinceMs: null, idleEndAt: null, prevPct: null, activeAgents: /* @__PURE__ */ new Map(), seenPrompts: /* @__PURE__ */ new Set() };
+    trackers.set(key, tr);
+  }
+  return tr;
+}
+function hasPendingRun(accountKey) {
+  if (!accountKey) return false;
+  const tr = trackers.get(keyOf(accountKey));
+  return Boolean(tr && (tr.activeAgents.size > 0 || tr.idleSinceMs != null));
+}
 function resolveHistoryFilePath() {
   try {
     if (fs2.existsSync(STATE_FILE)) {
@@ -17263,14 +17371,128 @@ function calcUsed(startPct, endPct) {
   if (typeof startPct !== "number" || typeof endPct !== "number") return 0;
   return endPct > startPct + 15 ? 0 : Number(Math.max(0, startPct - endPct).toFixed(2));
 }
-function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr) {
+function appendPrompts(run, agents, tr) {
+  if (!Array.isArray(run.prompts)) run.prompts = [];
+  let added = false;
+  for (const ag of agents) {
+    const p = typeof ag?.prompt === "string" ? ag.prompt.trim() : "";
+    if (!p) continue;
+    const pKey = `${ag.id}:${ag.stepIdx ?? ""}:${p}`;
+    if (tr.seenPrompts.has(pKey)) continue;
+    tr.seenPrompts.add(pKey);
+    if (!run.prompts.includes(p)) {
+      run.prompts.push(p);
+      added = true;
+    }
+  }
+  return added;
+}
+function closeOpenRun(head, tr, endAt, endPct) {
+  const run = head?.runs?.[0];
+  if (!run || run.status !== "consuming") return false;
+  run.status = "stopped";
+  if (endAt) run.endAt = endAt;
+  if (typeof endPct === "number" && Number.isFinite(endPct)) {
+    run.endWeekly = endPct;
+    if (endPct > run.startWeekly) run.startWeekly = endPct;
+    run.usedWeekly = calcUsed(run.startWeekly, endPct);
+  }
+  tr.idleSinceMs = null;
+  tr.idleEndAt = null;
+  tr.activeAgents.clear();
+  tr.seenPrompts.clear();
+  return true;
+}
+function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
+  const tr = getTracker(key);
+  const nowMs = Date.now();
+  const agents = Array.isArray(runningAgents) ? runningAgents : [];
+  let dirty = false;
+  if (agents.length > 0) {
+    const openRun = head.runs?.[0]?.status === "consuming" ? head.runs[0] : null;
+    const restartedAfterIdle = Boolean(openRun && tr.idleSinceMs != null);
+    const instantNextCommand = Boolean(openRun && !tr.idleSinceMs && agents.some((ag) => {
+      const prevStep = tr.activeAgents.get(ag.id);
+      return prevStep != null && ag.stepIdx != null && ag.stepIdx > prevStep;
+    }));
+    if (restartedAfterIdle || instantNextCommand) {
+      const closeAt = restartedAfterIdle ? tr.idleEndAt : timeStr;
+      closeOpenRun(head, tr, closeAt, tr.prevPct ?? weeklyPct);
+      dirty = true;
+    }
+    const currentOpen = head.runs?.[0]?.status === "consuming" ? head.runs[0] : null;
+    if (!currentOpen) {
+      const startWeekly = tr.prevPct ?? weeklyPct;
+      const newRun = {
+        startAt: timeStr,
+        endAt: timeStr,
+        startWeekly,
+        endWeekly: weeklyPct,
+        usedWeekly: calcUsed(startWeekly, weeklyPct),
+        status: "consuming",
+        prompts: []
+      };
+      tr.idleSinceMs = null;
+      tr.idleEndAt = null;
+      tr.activeAgents.clear();
+      tr.seenPrompts.clear();
+      appendPrompts(newRun, agents, tr);
+      for (const ag of agents) tr.activeAgents.set(ag.id, ag.stepIdx ?? null);
+      if (!Array.isArray(head.runs)) head.runs = [];
+      head.runs.unshift(newRun);
+      if (head.runs.length > MAX_RUNS) head.runs.length = MAX_RUNS;
+      dirty = true;
+    } else {
+      tr.idleSinceMs = null;
+      tr.idleEndAt = null;
+      currentOpen.endAt = timeStr;
+      if (currentOpen.endWeekly !== weeklyPct) {
+        currentOpen.endWeekly = weeklyPct;
+        currentOpen.usedWeekly = calcUsed(currentOpen.startWeekly, weeklyPct);
+        dirty = true;
+      }
+      if (appendPrompts(currentOpen, agents, tr)) dirty = true;
+      for (const ag of agents) {
+        const prev = tr.activeAgents.get(ag.id);
+        if (prev == null || ag.stepIdx != null && ag.stepIdx >= prev) {
+          tr.activeAgents.set(ag.id, ag.stepIdx ?? null);
+        }
+      }
+    }
+  } else if (head.runs?.[0]?.status === "consuming") {
+    const openRun = head.runs[0];
+    if (tr.idleSinceMs == null) {
+      tr.idleSinceMs = nowMs;
+      tr.idleEndAt = timeStr;
+    }
+    openRun.endAt = tr.idleEndAt;
+    if (openRun.endWeekly !== weeklyPct) {
+      openRun.endWeekly = weeklyPct;
+      openRun.usedWeekly = calcUsed(openRun.startWeekly, weeklyPct);
+      dirty = true;
+    }
+    if (nowMs - tr.idleSinceMs >= SETTLE_MS) {
+      closeOpenRun(head, tr, tr.idleEndAt, weeklyPct);
+      dirty = true;
+    }
+  }
+  tr.prevPct = weeklyPct;
+  return dirty;
+}
+function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr, runningAgents = []) {
   const filePath = ensureHistoryFile();
   const key = keyOf(accountKey);
   const store = readStore(filePath, key);
   const list = Array.isArray(store[key]) ? store[key] : [];
   if (typeof weeklyPct !== "number" || !Number.isFinite(weeklyPct)) return list;
+  const tr = getTracker(key);
   const hadUsage = list.some((s) => (s.startWeekly ?? 100) < 99.5 || (s.endWeekly ?? 100) < 99.5);
   if (weeklyPct >= 100 && (list.length > 1 || hadUsage)) {
+    tr.idleSinceMs = null;
+    tr.idleEndAt = null;
+    tr.activeAgents.clear();
+    tr.seenPrompts.clear();
+    tr.prevPct = 100;
     store[key] = [{
       lsPid: lsPid ?? null,
       startAt: timeStr,
@@ -17285,17 +17507,24 @@ function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr) {
   }
   const head = list[0];
   if (head && head.active && (lsPid == null || head.lsPid === lsPid)) {
-    if (head.endWeekly === weeklyPct && head.endAt) return list;
-    head.endWeekly = weeklyPct;
-    head.endAt = timeStr;
-    delete head.reset;
-    head.usedWeekly = calcUsed(head.startWeekly, weeklyPct);
+    let dirty = false;
+    if (head.endWeekly !== weeklyPct || !head.endAt) {
+      head.endWeekly = weeklyPct;
+      head.endAt = timeStr;
+      delete head.reset;
+      head.usedWeekly = calcUsed(head.startWeekly, weeklyPct);
+      dirty = true;
+    }
+    if (syncRuns(head, key, weeklyPct, timeStr, runningAgents)) dirty = true;
     store[key] = list.slice(0, MAX_ENTRIES);
-    saveStore(filePath, store);
+    if (dirty) saveStore(filePath, store);
     return store[key];
   }
-  if (head?.active) head.active = false;
-  list.unshift({
+  if (head?.active) {
+    closeOpenRun(head, tr, timeStr, head.endWeekly);
+    head.active = false;
+  }
+  const newSession = {
     lsPid: lsPid ?? null,
     startAt: timeStr,
     endAt: timeStr,
@@ -17303,7 +17532,10 @@ function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr) {
     endWeekly: weeklyPct,
     usedWeekly: 0,
     active: true
-  });
+  };
+  tr.prevPct = weeklyPct;
+  syncRuns(newSession, key, weeklyPct, timeStr, runningAgents);
+  list.unshift(newSession);
   store[key] = list.slice(0, MAX_ENTRIES);
   saveStore(filePath, store);
   return store[key];
@@ -17317,6 +17549,9 @@ function finalizeActiveSession(accountKey, lsPid, latestPct, timeStr) {
   const head = list[0];
   if (!head || !head.active) return list;
   if (lsPid != null && head.lsPid != null && head.lsPid !== lsPid) return list;
+  const tr = getTracker(key);
+  const pct = typeof latestPct === "number" && Number.isFinite(latestPct) ? latestPct : head.endWeekly;
+  closeOpenRun(head, tr, tr.idleEndAt || timeStr, pct);
   head.active = false;
   head.endAt = timeStr;
   if (typeof latestPct === "number" && Number.isFinite(latestPct)) {
@@ -17342,6 +17577,7 @@ var lastWeeklyPct = null;
 var widgetLaunched = false;
 var retryTimer = null;
 var finalized = false;
+var lastClientPollAt = 0;
 function formatNow() {
   const d = /* @__PURE__ */ new Date();
   const p = (n) => String(n).padStart(2, "0");
@@ -17433,17 +17669,18 @@ function processQuota(data) {
   const wPct = data.windows?.weekly?.available ? data.windows.weekly.remainingPercentage : null;
   if (typeof wPct === "number") {
     lastWeeklyPct = wPct;
-    return recordWeeklyTick(key, lastLsPid, wPct, timeStr);
+    return recordWeeklyTick(key, lastLsPid, wPct, timeStr, data.runningAgents);
   }
   return getHistoryList(key);
 }
 async function getQuotaPayload() {
+  lastClientPollAt = Date.now();
   const st = readState();
   const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
   try {
     const data = await fetchLiveGeminiQuota();
     const history = processQuota(data);
-    const { accountKey: _, ...safeData } = data;
+    const { accountKey: _, runningAgents: __, ...safeData } = data;
     return { ...safeData, popup, history };
   } catch (err) {
     return {
@@ -17573,12 +17810,20 @@ async function shutdownSession(exitAfter = false) {
 }
 await server.connect(new StdioServerTransport());
 void initSessionTracking();
-setInterval(async () => {
-  try {
-    processQuota(await fetchLiveGeminiQuota());
-  } catch {
-  }
-}, 3e4).unref();
+function scheduleBgPoll() {
+  const delay = hasPendingRun(lastAccountKey) ? 2e3 : 5e3;
+  const timer = setTimeout(async () => {
+    try {
+      if (Date.now() - lastClientPollAt >= 1800) {
+        processQuota(await fetchLiveGeminiQuota());
+      }
+    } catch {
+    }
+    if (!finalized) scheduleBgPoll();
+  }, delay);
+  timer.unref();
+}
+scheduleBgPoll();
 process.stdin.on("end", () => void shutdownSession(true));
 process.stdin.on("close", () => void shutdownSession(true));
 process.on("SIGTERM", () => void shutdownSession(true));
