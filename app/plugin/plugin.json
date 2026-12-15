@@ -1,7 +1,7 @@
 {
   "name": "vestormer",
   "displayName": "Vestormer Token Live",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Vestormer",
   "description": "Theo dõi hạn mức Gemini (Weekly & 5-Hour Limit) theo thời gian thực với bảng Side Pane và Popup nổi Always-on-Top.",
   "logo": "assets/logo.png",

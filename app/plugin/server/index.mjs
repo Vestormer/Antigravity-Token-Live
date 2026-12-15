@@ -17701,7 +17701,7 @@ function formatSummary(data) {
   const fmt = (label, w) => w?.available ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% c\xF2n l\u1EA1i (${w.timeUntilResetFormatted}, l\xFAc ${w.resetTimeLocal})` : `- ${label}: Ch\u01B0a nh\u1EADn \u0111\u01B0\u1EE3c d\u1EEF li\u1EC7u`;
   return ["Vestormer Token Live", fmt("Weekly Limit", data.windows.weekly), fmt("5-Hour Limit", data.windows.fiveHour)].join("\n");
 }
-var server = new Server({ name: "vestormer", version: true ? "1.1.0" : "1.1.0" }, { capabilities: { tools: {}, resources: {} } });
+var server = new Server({ name: "vestormer", version: true ? "1.1.1" : "1.1.0" }, { capabilities: { tools: {}, resources: {} } });
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
   resources: [{ uri: APP_URI, name: "Vestormer Token Live", mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }]
 }));

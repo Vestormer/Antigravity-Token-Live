@@ -14,7 +14,7 @@ A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-
 
 > [!WARNING]
 > **What's New (Dec 15, 2026) — Per-Day History & Per-Prompt Run Tracking:**
-> - **Grouped by Day:** Automatically groups sessions into *Today*, *Yesterday*, and *Earlier · dd/MM/yyyy* (EN & VI).
+> - **Grouped by Day & Daily Total (`1.1.1`):** Automatically groups sessions into *Today*, *Yesterday*, and *Earlier · dd/MM/yyyy* (EN & VI), with a right-aligned purple daily `%` total (`-XX.XX%` / `0.00%`) directly above the session percentages.
 > - **Per-Prompt Sub-Runs (`Consuming` / `Stopped`):** Click any session row to inspect exact `% Weekly` usage per prompt (6-word preview read locally from `transcript.jsonl`, smart 6s settle window & auto-split for back-to-back prompts).
 > - **Parallel Agent Badge & `0.00%` Info:** Overlapping runs display a clickable count badge (`2`, `3`...) listing active prompts; `0.00%` runs include an `(i)` tip explaining sub-0.01% usage or backend sync delay.
 > - **Dynamic Background Polling (`2s` / `5s`):** Polls every `2s` while Agents run and relaxes to `5s` when idle — accurate even when only the Floating Popup is open.

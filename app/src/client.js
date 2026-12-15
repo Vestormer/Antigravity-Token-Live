@@ -197,10 +197,23 @@ function renderHistory(list) {
         return;
     }
 
+    const dayTotals = Object.create(null);
+    for (const s of items) {
+        const day = String(s.startAt || '').slice(0, 10);
+        if (!day || Number(s.endWeekly) > Number(s.startWeekly) + 15) continue;
+        dayTotals[day] = (dayTotals[day] || 0) + Math.max(0, Number(s.usedWeekly) || 0);
+    }
+
     let lastDay = '';
     ui.historyList.innerHTML = items.map((s) => {
         const day = String(s.startAt || '').slice(0, 10);
-        const dayHdr = day && day !== lastDay ? `<div class="history-day-label">${esc(dayLabel(s.startAt, d))}</div>` : '';
+        let dayHdr = '';
+        if (day && day !== lastDay) {
+            const total = dayTotals[day] || 0;
+            const totalText = total > 0 ? `-${total.toFixed(2)}%` : '0.00%';
+            const totalCls = total > 0 ? 'history-day-total' : 'history-day-total zero';
+            dayHdr = `<div class="history-day-label"><span>${esc(dayLabel(s.startAt, d))}</span><span class="${totalCls}">${totalText}</span></div>`;
+        }
         lastDay = day;
 
         const sid = `${s.startAt || ''}|${s.lsPid ?? ''}`;
