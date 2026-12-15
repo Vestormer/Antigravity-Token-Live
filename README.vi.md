@@ -6,6 +6,8 @@
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)
 ![Host: Antigravity 2.0](https://img.shields.io/badge/Host-Antigravity%202.0-22C55E.svg)
 
+![Vestormer Token Live](./assets/banner-vi.jpg)
+
 Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-Top trên Windows**, chạy 100% cục bộ giúp theo dõi hạn mức **Gemini (Giới hạn Tuần & Giới hạn 5 Giờ)** theo thời gian thực.
 
 > 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Cài Đặt (.zip)](https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip)**

@@ -6,6 +6,8 @@
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)
 ![Host: Antigravity 2.0](https://img.shields.io/badge/Host-Antigravity%202.0-22C55E.svg)
 
+![Vestormer Token Live](./assets/banner-en.jpg)
+
 A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-Top Windows Floating Widget** for monitoring **Gemini** quota (**Weekly Limit** and **5-Hour Limit**) in real time.
 
 > 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Vestormer-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Installer (.zip)](https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip)**
