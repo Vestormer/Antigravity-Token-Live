@@ -161,7 +161,7 @@ function formatSummary(data) {
     return ['Vestormer Token Live', fmt('Weekly Limit', data.windows.weekly), fmt('5-Hour Limit', data.windows.fiveHour)].join('\n');
 }
 
-const server = new Server({ name: 'vestormer', version: '2.0.0' }, { capabilities: { tools: {}, resources: {} } });
+const server = new Server({ name: 'vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0' }, { capabilities: { tools: {}, resources: {} } });
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     resources: [{ uri: APP_URI, name: 'Vestormer Token Live', mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }],

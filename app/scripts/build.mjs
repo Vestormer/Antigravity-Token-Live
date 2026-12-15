@@ -6,6 +6,8 @@ import { fileURLToPath } from 'url';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(rootDir, 'src');
 const pluginDir = path.join(rootDir, 'plugin');
+const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+const define = { __APP_VERSION__: JSON.stringify(version) };
 
 fs.mkdirSync(path.join(pluginDir, 'server'), { recursive: true });
 fs.mkdirSync(path.join(pluginDir, 'assets'), { recursive: true });
@@ -17,6 +19,7 @@ await esbuild.build({
     platform: 'node',
     format: 'esm',
     target: 'node20',
+    define,
     outfile: path.join(pluginDir, 'server', 'index.mjs'),
     banner: {
         js: "import { createRequire as __createRequire } from 'module'; const require = __createRequire(import.meta.url);",
@@ -30,6 +33,7 @@ const clientOut = await esbuild.build({
     platform: 'browser',
     format: 'esm',
     target: 'es2022',
+    define,
     minify: true,
     write: false,
 });
@@ -42,7 +46,7 @@ fs.writeFileSync(path.join(pluginDir, 'server', 'app.html'), bundledHtml, 'utf8'
 fs.writeFileSync(path.join(pluginDir, 'plugin.json'), JSON.stringify({
     name: 'vestormer',
     displayName: 'Vestormer Token Live',
-    version: '2.0.0',
+    version,
     author: 'Vestormer',
     description: 'Theo dõi hạn mức Gemini (Weekly & 5-Hour Limit) theo thời gian thực với bảng Side Pane và Popup nổi Always-on-Top.',
     logo: 'assets/logo.png',

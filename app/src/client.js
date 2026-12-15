@@ -1,6 +1,6 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
 
-const app = new App({ name: 'Vestormer', version: '2.0.0' }, {});
+const app = new App({ name: 'Vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0' }, {});
 const $ = (id) => document.getElementById(id);
 
 const ui = {
