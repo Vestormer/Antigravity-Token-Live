@@ -10,7 +10,7 @@
 
 Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-Top trên Windows**, chạy 100% cục bộ giúp theo dõi hạn mức **Gemini (Giới hạn Tuần & Giới hạn 5 Giờ)** theo thời gian thực.
 
-> 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Cài Đặt (.zip)](https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip)**
+> 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Cài Đặt (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/archive/refs/heads/main.zip)**
 
 > [!WARNING]
 > **Cập Nhật Mới (15/12/2026) — Lịch Sử Theo Ngày & Theo Dõi Từng Đợt Lệnh Con:**
@@ -97,17 +97,17 @@ Không cần cài `npm` hay cấu hình thủ công:
 
 ## 🎬 Hướng Dẫn Bằng Video
 
-Xem đầy đủ 7 video hướng dẫn trên trang **[Galaxy Video Showcase Tương Tác](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi)** (hỗ trợ giọng đọc EN / VI & chuyển cảnh nhanh):
+Xem đầy đủ 7 video hướng dẫn trên trang **[Galaxy Video Showcase Tương Tác](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi)** (hỗ trợ giọng đọc EN / VI & chuyển cảnh nhanh):
 
 | STT | Nội dung | Xem Video |
 | :-: | :--- | :--- |
-| 01 | **Cài đặt & Gỡ cài đặt** (`Install.cmd` / `Uninstall.cmd`) | [Xem Video 01](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-01) |
-| 02 | **Vị trí mở Antigravity Token Live** trên thanh bên Antigravity | [Xem Video 02](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-02) |
-| 03 | **Lịch sử phiên `% Tuần`** tách riêng theo tài khoản (`History.json`) | [Xem Video 03](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-03) |
-| 04 | **Chuyển đổi Song ngữ** (`English` ↔ `Tiếng Việt`) | [Xem Video 04](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-04) |
-| 05 | **Popup nổi Always-on-Top** (Kéo thả, Thu gọn / Mở rộng) | [Xem Video 05](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-05) |
-| 06 | **Thanh kéo độ mờ nền Popup** (`0% – 100%`) | [Xem Video 06](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-06) |
-| 07 | **Chu kỳ làm mới** (`1s – 30s`) & **Làm mới thủ công** | [Xem Video 07](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-07) |
+| 01 | **Cài đặt & Gỡ cài đặt** (`Install.cmd` / `Uninstall.cmd`) | [Xem Video 01](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-01) |
+| 02 | **Vị trí mở Antigravity Token Live** trên thanh bên Antigravity | [Xem Video 02](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-02) |
+| 03 | **Lịch sử phiên `% Tuần`** tách riêng theo tài khoản (`History.json`) | [Xem Video 03](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-03) |
+| 04 | **Chuyển đổi Song ngữ** (`English` ↔ `Tiếng Việt`) | [Xem Video 04](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-04) |
+| 05 | **Popup nổi Always-on-Top** (Kéo thả, Thu gọn / Mở rộng) | [Xem Video 05](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-05) |
+| 06 | **Thanh kéo độ mờ nền Popup** (`0% – 100%`) | [Xem Video 06](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-06) |
+| 07 | **Chu kỳ làm mới** (`1s – 30s`) & **Làm mới thủ công** | [Xem Video 07](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi#video-07) |
 
 ---
 
@@ -140,7 +140,7 @@ Dao động nhỏ khoảng `±0.1%–0.2%` khi quét liên tục mỗi `1s` đ�
 <details>
 <summary><strong>4. Cần hỗ trợ, góp ý hoặc liên hệ trực tiếp với tác giả?</strong></summary>
 
-Bạn có thể gửi email trực tiếp về [dancumang12345@gmail.com](mailto:dancumang12345@gmail.com) hoặc tạo yêu cầu trên [GitHub Issues](https://github.com/Vestormer/Vestormer-Token-Live/issues).
+Bạn có thể gửi email trực tiếp về [dancumang12345@gmail.com](mailto:dancumang12345@gmail.com) hoặc tạo yêu cầu trên [GitHub Issues](https://github.com/Vestormer/Antigravity-Token-Live/issues).
 
 </details>
 

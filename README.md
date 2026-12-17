@@ -10,7 +10,7 @@
 
 A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-Top Windows Floating Widget** for monitoring **Gemini** quota (**Weekly Limit** and **5-Hour Limit**) in real time.
 
-> 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Vestormer-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Installer (.zip)](https://github.com/Vestormer/Vestormer-Token-Live/archive/refs/heads/main.zip)**
+> 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Antigravity-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Installer (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/archive/refs/heads/main.zip)**
 
 > [!WARNING]
 > **What's New (Dec 15, 2026) — Per-Day History & Per-Prompt Run Tracking:**
@@ -97,17 +97,17 @@ To remove the plugin completely (while keeping `History.json`), double-click **`
 
 ## 🎬 Video Guides
 
-Explore all 7 walkthroughs in the **[Interactive Galaxy Video Showcase](https://vestormer.github.io/Vestormer-Token-Live/)** (EN / VI audio & interactive chapters):
+Explore all 7 walkthroughs in the **[Interactive Galaxy Video Showcase](https://vestormer.github.io/Antigravity-Token-Live/)** (EN / VI audio & interactive chapters):
 
 | # | Topic | Watch Guide |
 | :-: | :--- | :--- |
-| 01 | **Install & Uninstall** (`Install.cmd` / `Uninstall.cmd`) | [Watch Video 01](https://vestormer.github.io/Vestormer-Token-Live/#video-01) |
-| 02 | **Sidebar & Panel Location** inside Antigravity | [Watch Video 02](https://vestormer.github.io/Vestormer-Token-Live/#video-02) |
-| 03 | **Per-Account Weekly Quota History** (`History.json`) | [Watch Video 03](https://vestormer.github.io/Vestormer-Token-Live/#video-03) |
-| 04 | **Bilingual Switch** (`English` ↔ `Tiếng Việt`) | [Watch Video 04](https://vestormer.github.io/Vestormer-Token-Live/#video-04) |
-| 05 | **Floating Popup** (Drag, Always-on-Top, Collapse / Expand) | [Watch Video 05](https://vestormer.github.io/Vestormer-Token-Live/#video-05) |
-| 06 | **Background Opacity Slider** (`0% – 100%`) | [Watch Video 06](https://vestormer.github.io/Vestormer-Token-Live/#video-06) |
-| 07 | **Refresh Cycle** (`1s – 30s`) & **Manual Refresh** | [Watch Video 07](https://vestormer.github.io/Vestormer-Token-Live/#video-07) |
+| 01 | **Install & Uninstall** (`Install.cmd` / `Uninstall.cmd`) | [Watch Video 01](https://vestormer.github.io/Antigravity-Token-Live/#video-01) |
+| 02 | **Sidebar & Panel Location** inside Antigravity | [Watch Video 02](https://vestormer.github.io/Antigravity-Token-Live/#video-02) |
+| 03 | **Per-Account Weekly Quota History** (`History.json`) | [Watch Video 03](https://vestormer.github.io/Antigravity-Token-Live/#video-03) |
+| 04 | **Bilingual Switch** (`English` ↔ `Tiếng Việt`) | [Watch Video 04](https://vestormer.github.io/Antigravity-Token-Live/#video-04) |
+| 05 | **Floating Popup** (Drag, Always-on-Top, Collapse / Expand) | [Watch Video 05](https://vestormer.github.io/Antigravity-Token-Live/#video-05) |
+| 06 | **Background Opacity Slider** (`0% – 100%`) | [Watch Video 06](https://vestormer.github.io/Antigravity-Token-Live/#video-06) |
+| 07 | **Refresh Cycle** (`1s – 30s`) & **Manual Refresh** | [Watch Video 07](https://vestormer.github.io/Antigravity-Token-Live/#video-07) |
 
 ---
 
@@ -140,7 +140,7 @@ This small decimal variance (`±0.1%–0.2%`) comes directly from Google's distr
 <details>
 <summary><strong>4. Need support, feedback, or want to contact the author?</strong></summary>
 
-Feel free to reach out directly via email at [dancumang12345@gmail.com](mailto:dancumang12345@gmail.com) or open a ticket on [GitHub Issues](https://github.com/Vestormer/Vestormer-Token-Live/issues).
+Feel free to reach out directly via email at [dancumang12345@gmail.com](mailto:dancumang12345@gmail.com) or open a ticket on [GitHub Issues](https://github.com/Vestormer/Antigravity-Token-Live/issues).
 
 </details>
 
