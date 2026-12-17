@@ -11,7 +11,7 @@ $states = @(
     (Join-Path $agyDataDir "gemini_widget_state.json")
 )
 
-Write-Host "=== GO CAI DAT VESTORMER TOKEN LIVE ===" -ForegroundColor Cyan
+Write-Host "=== GO CAI DAT ANTIGRAVITY TOKEN LIVE ===" -ForegroundColor Cyan
 
 function Stop-VestormerProcesses {
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
@@ -49,4 +49,4 @@ foreach ($sf in $states) {
     }
 }
 
-Write-Host "[XONG] Da go bo sach se Vestormer Token Live." -ForegroundColor Cyan
+Write-Host "[XONG] Da go bo sach se Antigravity Token Live." -ForegroundColor Cyan

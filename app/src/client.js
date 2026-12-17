@@ -55,7 +55,7 @@ const I18N = {
         runConsuming: 'Consuming', runStopped: 'Stopped', runEmpty: 'No consumption runs yet.', runImg: '[Image]',
         zeroInfo: 'Small drop not recorded because this run used too little (< 0.01%), or because multiple Google servers hold quota data that isn\'t synced yet — each check may hit a different server, causing minor discrepancies.',
         proTitle: 'Google AI Pro Required',
-        proDesc: 'Your current account does not support both quota windows (Weekly &amp; 5-Hour). Please upgrade to <strong>Google AI Pro</strong> to unlock full real-time tracking in <strong>Vestormer Token Live</strong>.',
+        proDesc: 'Your current account does not support both quota windows (Weekly &amp; 5-Hour). Please upgrade to <strong>Google AI Pro</strong> to unlock full real-time tracking in <strong>Antigravity Token Live</strong>.',
         popupTip: 'Toggle Always-on-Top floating popup', bgTip: 'Popup opacity (0% = transparent, 100% = default)', intervalTip: 'Refresh interval', histTip: 'View Weekly % session history',
     },
     vi: {
@@ -75,7 +75,7 @@ const I18N = {
         runConsuming: 'Đang tiêu thụ', runStopped: 'Đã dừng', runEmpty: 'Chưa có hoạt động tiêu thụ nào.', runImg: '[Ảnh]',
         zeroInfo: 'Không đo được mức giảm nhỏ vì lệnh tốn quá ít (dưới 0.01%), hoặc do nhiều máy chủ Google cùng lưu hạn mức nhưng chưa kịp đồng bộ với nhau — mỗi lần kiểm tra có thể nhận số từ một máy chủ khác nhau nên phát sinh chênh lệch nhỏ.',
         proTitle: 'Cần gói Google AI Pro',
-        proDesc: 'Tài khoản hiện tại chưa hỗ trợ đầy đủ 2 cửa sổ hạn mức (Tuần &amp; 5 Giờ). Vui lòng nâng cấp lên gói <strong>Google AI Pro</strong> để <strong>Vestormer Token Live</strong> hoạt động đầy đủ và theo dõi theo thời gian thực.',
+        proDesc: 'Tài khoản hiện tại chưa hỗ trợ đầy đủ 2 cửa sổ hạn mức (Tuần &amp; 5 Giờ). Vui lòng nâng cấp lên gói <strong>Google AI Pro</strong> để <strong>Antigravity Token Live</strong> hoạt động đầy đủ và theo dõi theo thời gian thực.',
         popupTip: 'Bật / Tắt cửa sổ nổi Always-on-Top', bgTip: 'Độ mờ nền (0% = trong suốt, 100% = mặc định)', intervalTip: 'Chu kỳ cập nhật', histTip: 'Xem lịch sử phiên dùng % Tuần',
     },
 };

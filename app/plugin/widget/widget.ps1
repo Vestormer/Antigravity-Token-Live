@@ -56,7 +56,7 @@ function Save-State($win, [bool]$collapsed, [object]$blockedOverride = $null) {
 $xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Vestormer Token Live" Width="428" SizeToContent="Height"
+        Title="Antigravity Token Live" Width="428" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize">
     <Window.Resources>

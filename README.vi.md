@@ -1,4 +1,4 @@
-# Vestormer Token Live
+# Antigravity Token Live
 
 [🇺🇸 English](./README.md) | **🇻🇳 Tiếng Việt**
 
@@ -6,7 +6,7 @@
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)
 ![Host: Antigravity 2.0](https://img.shields.io/badge/Host-Antigravity%202.0-22C55E.svg)
 
-![Vestormer Token Live](./assets/banner-vi.jpg)
+![Antigravity Token Live](./assets/banner-vi.jpg)
 
 Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-Top trên Windows**, chạy 100% cục bộ giúp theo dõi hạn mức **Gemini (Giới hạn Tuần & Giới hạn 5 Giờ)** theo thời gian thực.
 
@@ -20,7 +20,7 @@ Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-To
 > - **Poll nền động (`2s` / `5s`):** Tự tăng tốc `2s` khi có Agent chạy và giãn `5s` lúc rảnh — đóng Side Pane chỉ mở Popup nổi vẫn ghi lịch sử con chuẩn xác.
 
 > [!IMPORTANT]
-> **Yêu cầu Google AI Pro:** Toàn bộ chương trình **Vestormer Token Live** (bao gồm bảng điều khiển chính, lịch sử phiên và Popup nổi) chỉ hoạt động với tài khoản **Google AI Pro** có đủ 2 cửa sổ hạn mức Tuần & 5 Giờ. **Không hỗ trợ tài khoản Google Free.**
+> **Yêu cầu Google AI Pro:** Toàn bộ chương trình **Antigravity Token Live** (bao gồm bảng điều khiển chính, lịch sử phiên và Popup nổi) chỉ hoạt động với tài khoản **Google AI Pro** có đủ 2 cửa sổ hạn mức Tuần & 5 Giờ. **Không hỗ trợ tài khoản Google Free.**
 
 ---
 
@@ -78,7 +78,7 @@ Không cần cài `npm` hay cấu hình thủ công:
 2. Bấm đúp **`Install.cmd`**. *(Nếu Windows hiện bảng hỏi xác nhận bảo mật, xem mục [Câu Hỏi Thường Gặp](#-câu-hỏi-thường-gặp) bên dưới.)*
 3. Mở **Antigravity**:
    - Popup nổi tự động chạy cùng lúc.
-   - Bấm `+` ở Side Pane hoặc chọn **Vestormer Token Live** ở thanh bên để mở bảng điều khiển chi tiết.
+   - Bấm `+` ở Side Pane hoặc chọn **Antigravity Token Live** ở thanh bên để mở bảng điều khiển chi tiết.
 
 Để gỡ bỏ hoàn toàn plugin (vẫn giữ lại `History.json`), bấm đúp **`Uninstall.cmd`**.
 
@@ -102,7 +102,7 @@ Xem đầy đủ 7 video hướng dẫn trên trang **[Galaxy Video Showcase Tư
 | STT | Nội dung | Xem Video |
 | :-: | :--- | :--- |
 | 01 | **Cài đặt & Gỡ cài đặt** (`Install.cmd` / `Uninstall.cmd`) | [Xem Video 01](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-01) |
-| 02 | **Vị trí mở Vestormer Token Live** trên thanh bên Antigravity | [Xem Video 02](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-02) |
+| 02 | **Vị trí mở Antigravity Token Live** trên thanh bên Antigravity | [Xem Video 02](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-02) |
 | 03 | **Lịch sử phiên `% Tuần`** tách riêng theo tài khoản (`History.json`) | [Xem Video 03](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-03) |
 | 04 | **Chuyển đổi Song ngữ** (`English` ↔ `Tiếng Việt`) | [Xem Video 04](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-04) |
 | 05 | **Popup nổi Always-on-Top** (Kéo thả, Thu gọn / Mở rộng) | [Xem Video 05](https://vestormer.github.io/Vestormer-Token-Live/?lang=vi#video-05) |
@@ -132,7 +132,7 @@ Dao động nhỏ khoảng `±0.1%–0.2%` khi quét liên tục mỗi `1s` đ�
 <details>
 <summary><strong>3. Điều kiện Google AI Pro & cơ chế khi chuyển đổi tài khoản?</strong></summary>
 
-- **Tài khoản Free (chỉ có 1 cửa sổ hoặc thiếu Tuần/5 Giờ):** Vestormer Token Live yêu cầu đủ cả **2 cửa sổ hạn mức (Tuần & 5 Giờ)** nên sẽ tạm tắt Popup nổi và hiện thông báo yêu cầu gói **Google AI Pro** trên bảng chính.
+- **Tài khoản Free (chỉ có 1 cửa sổ hoặc thiếu Tuần/5 Giờ):** Antigravity Token Live yêu cầu đủ cả **2 cửa sổ hạn mức (Tuần & 5 Giờ)** nên sẽ tạm tắt Popup nổi và hiện thông báo yêu cầu gói **Google AI Pro** trên bảng chính.
 - **Khi đổi giữa 2 tài khoản Pro:** Nếu trong vài giây chuyển phiên mà API cục bộ tạm thiếu dữ liệu, Popup sẽ đợi **3 nhịp kiểm tra thiếu liên tiếp (`FreeCount >= 3`)** mới đóng, và máy chủ nền sẽ tự kiểm tra lại mỗi **10 giây** để tự động bật lại Popup ngay khi đủ 2 thanh.
 
 </details>
@@ -167,7 +167,7 @@ npm run build
 - **Tuyên bố miễn trừ & Thương hiệu:** Dự án mã nguồn mở cộng đồng độc lập, không trực thuộc, không liên kết và không được bảo trợ bởi Google hoặc Antigravity. Phần mềm chỉ đọc trạng thái cục bộ trên máy người dùng (read-only), không can thiệp máy chủ hay vượt giới hạn gói dịch vụ, được cung cấp theo nguyên trạng (**"AS IS"**) dưới giấy phép MIT. *Google, Gemini, Google AI Pro, Antigravity và Windows là thương hiệu thuộc chủ sở hữu tương ứng.*
 
 <p align="center">
-  <img src="./assets/logo.png" width="96" alt="Vestormer Token Live Logo" />
+  <img src="./assets/logo.png" width="96" alt="Antigravity Token Live Logo" />
   <br />
   <sub>Built with passion by Vestormer · MIT License</sub>
 </p>

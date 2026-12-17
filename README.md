@@ -1,4 +1,4 @@
-# Vestormer Token Live
+# Antigravity Token Live
 
 **🇺🇸 English** | [🇻🇳 Tiếng Việt](./README.vi.md)
 
@@ -6,7 +6,7 @@
 ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)
 ![Host: Antigravity 2.0](https://img.shields.io/badge/Host-Antigravity%202.0-22C55E.svg)
 
-![Vestormer Token Live](./assets/banner-en.jpg)
+![Antigravity Token Live](./assets/banner-en.jpg)
 
 A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-Top Windows Floating Widget** for monitoring **Gemini** quota (**Weekly Limit** and **5-Hour Limit**) in real time.
 
@@ -20,7 +20,7 @@ A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-
 > - **Dynamic Background Polling (`2s` / `5s`):** Polls every `2s` while Agents run and relaxes to `5s` when idle — accurate even when only the Floating Popup is open.
 
 > [!IMPORTANT]
-> **Google AI Pro Required:** The entire **Vestormer Token Live** plugin (both the main dashboard, session history, and floating popup) requires a **Google AI Pro** account with both Weekly & 5-Hour quota windows. **Google Free accounts are not supported.**
+> **Google AI Pro Required:** The entire **Antigravity Token Live** plugin (both the main dashboard, session history, and floating popup) requires a **Google AI Pro** account with both Weekly & 5-Hour quota windows. **Google Free accounts are not supported.**
 
 ---
 
@@ -78,7 +78,7 @@ No `npm install` or manual configuration required:
 2. Double-click **`Install.cmd`**. *(If Windows prompts a Security Warning, see [FAQ & Troubleshooting](#-faq--troubleshooting) below.)*
 3. Open **Antigravity**:
    - The floating widget launches automatically.
-   - Click `+` in the Side Pane or select **Vestormer Token Live** in the sidebar to open the full dashboard.
+   - Click `+` in the Side Pane or select **Antigravity Token Live** in the sidebar to open the full dashboard.
 
 To remove the plugin completely (while keeping `History.json`), double-click **`Uninstall.cmd`**.
 
@@ -132,7 +132,7 @@ This small decimal variance (`±0.1%–0.2%`) comes directly from Google's distr
 <details>
 <summary><strong>3. What happens on Free accounts or while switching between Pro accounts?</strong></summary>
 
-- **Free / single-window accounts:** Vestormer Token Live requires both **Weekly** and **5-Hour** quota windows. When one is missing, the floating popup stays off and the main panel displays a **Google AI Pro Required** prompt.
+- **Free / single-window accounts:** Antigravity Token Live requires both **Weekly** and **5-Hour** quota windows. When one is missing, the floating popup stays off and the main panel displays a **Google AI Pro Required** prompt.
 - **Switching Pro accounts:** If the local API briefly returns incomplete data during account login transition, the popup waits **3 consecutive missing fetches (`FreeCount >= 3`)** before closing, and the server checks every **10 seconds** to automatically restore the popup as soon as both windows are ready again.
 
 </details>
@@ -167,7 +167,7 @@ npm run build
 - **Disclaimer & Trademarks:** Independent community open-source project; not affiliated with, endorsed by, or sponsored by Google or Antigravity. Reads local Antigravity runtime status strictly in read-only mode without bypassing plan limits, provided **"AS IS"** under the MIT License. *Google, Gemini, Google AI Pro, Antigravity, and Windows are trademarks of their respective owners.*
 
 <p align="center">
-  <img src="./assets/logo.png" width="96" alt="Vestormer Token Live Logo" />
+  <img src="./assets/logo.png" width="96" alt="Antigravity Token Live Logo" />
   <br />
   <sub>Built with passion by Vestormer · MIT License</sub>
 </p>

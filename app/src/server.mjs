@@ -154,17 +154,17 @@ async function getQuotaPayload() {
 
 function formatSummary(data) {
     if (!data.connected) return `Vestormer: ${data.error}`;
-    if (data.requiresPro) return 'Vestormer Token Live: Cần gói Google AI Pro để theo dõi đầy đủ 2 cửa sổ hạn mức (Tuần & 5 Giờ).';
+    if (data.requiresPro) return 'Antigravity Token Live: Cần gói Google AI Pro để theo dõi đầy đủ 2 cửa sổ hạn mức (Tuần & 5 Giờ).';
     const fmt = (label, w) => w?.available
         ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% còn lại (${w.timeUntilResetFormatted}, lúc ${w.resetTimeLocal})`
         : `- ${label}: Chưa nhận được dữ liệu`;
-    return ['Vestormer Token Live', fmt('Weekly Limit', data.windows.weekly), fmt('5-Hour Limit', data.windows.fiveHour)].join('\n');
+    return ['Antigravity Token Live', fmt('Weekly Limit', data.windows.weekly), fmt('5-Hour Limit', data.windows.fiveHour)].join('\n');
 }
 
 const server = new Server({ name: 'vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0' }, { capabilities: { tools: {}, resources: {} } });
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
-    resources: [{ uri: APP_URI, name: 'Vestormer Token Live', mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }],
+    resources: [{ uri: APP_URI, name: 'Antigravity Token Live', mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }],
 }));
 
 server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
@@ -177,15 +177,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: [
         {
             name: 'open_gemini_monitor',
-            title: 'Vestormer Token Live',
+            title: 'Antigravity Token Live',
             description: 'Mở bảng theo dõi hạn mức Gemini (Weekly & 5-Hour Limit) theo thời gian thực.',
             inputSchema: { type: 'object', properties: {}, additionalProperties: false },
             _meta: {
                 ui: { resourceUri: APP_URI },
                 'com.google.antigravity/ui': {
                     entrypoints: [
-                        { type: 'aux_pane', title: 'Vestormer Token Live', hideFloatingComposer: true },
-                        { type: 'global', title: 'Vestormer Token Live' },
+                        { type: 'aux_pane', title: 'Antigravity Token Live', hideFloatingComposer: true },
+                        { type: 'global', title: 'Antigravity Token Live' },
                     ],
                 },
             },

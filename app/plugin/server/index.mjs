@@ -17697,13 +17697,13 @@ async function getQuotaPayload() {
 }
 function formatSummary(data) {
   if (!data.connected) return `Vestormer: ${data.error}`;
-  if (data.requiresPro) return "Vestormer Token Live: C\u1EA7n g\xF3i Google AI Pro \u0111\u1EC3 theo d\xF5i \u0111\u1EA7y \u0111\u1EE7 2 c\u1EEDa s\u1ED5 h\u1EA1n m\u1EE9c (Tu\u1EA7n & 5 Gi\u1EDD).";
+  if (data.requiresPro) return "Antigravity Token Live: C\u1EA7n g\xF3i Google AI Pro \u0111\u1EC3 theo d\xF5i \u0111\u1EA7y \u0111\u1EE7 2 c\u1EEDa s\u1ED5 h\u1EA1n m\u1EE9c (Tu\u1EA7n & 5 Gi\u1EDD).";
   const fmt = (label, w) => w?.available ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% c\xF2n l\u1EA1i (${w.timeUntilResetFormatted}, l\xFAc ${w.resetTimeLocal})` : `- ${label}: Ch\u01B0a nh\u1EADn \u0111\u01B0\u1EE3c d\u1EEF li\u1EC7u`;
-  return ["Vestormer Token Live", fmt("Weekly Limit", data.windows.weekly), fmt("5-Hour Limit", data.windows.fiveHour)].join("\n");
+  return ["Antigravity Token Live", fmt("Weekly Limit", data.windows.weekly), fmt("5-Hour Limit", data.windows.fiveHour)].join("\n");
 }
 var server = new Server({ name: "vestormer", version: true ? "1.1.1" : "1.1.0" }, { capabilities: { tools: {}, resources: {} } });
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
-  resources: [{ uri: APP_URI, name: "Vestormer Token Live", mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }]
+  resources: [{ uri: APP_URI, name: "Antigravity Token Live", mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }]
 }));
 server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
   if (req.params.uri !== APP_URI) throw new Error(`Unknown resource: ${req.params.uri}`);
@@ -17714,15 +17714,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: "open_gemini_monitor",
-      title: "Vestormer Token Live",
+      title: "Antigravity Token Live",
       description: "M\u1EDF b\u1EA3ng theo d\xF5i h\u1EA1n m\u1EE9c Gemini (Weekly & 5-Hour Limit) theo th\u1EDDi gian th\u1EF1c.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       _meta: {
         ui: { resourceUri: APP_URI },
         "com.google.antigravity/ui": {
           entrypoints: [
-            { type: "aux_pane", title: "Vestormer Token Live", hideFloatingComposer: true },
-            { type: "global", title: "Vestormer Token Live" }
+            { type: "aux_pane", title: "Antigravity Token Live", hideFloatingComposer: true },
+            { type: "global", title: "Antigravity Token Live" }
           ]
         }
       }

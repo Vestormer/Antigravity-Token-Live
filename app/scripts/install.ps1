@@ -10,7 +10,7 @@ $legacyDir = Join-Path $pluginsRoot "gemini-token-live"
 $agyDataDir = Join-Path $env:USERPROFILE ".gemini\antigravity"
 $stateFile = Join-Path $agyDataDir "vestormer-state.json"
 
-Write-Host "=== CAI DAT VESTORMER TOKEN LIVE ===" -ForegroundColor Cyan
+Write-Host "=== CAI DAT ANTIGRAVITY TOKEN LIVE ===" -ForegroundColor Cyan
 if (-not (Test-Path $sourcePlugin)) {
     Write-Host "[LOI] Khong tim thay thu muc plugin." -ForegroundColor Red
     exit 1
@@ -69,9 +69,9 @@ if ((Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue) -and (-not $
     $vbs = Join-Path $targetDir "widget\launch.vbs"
     if (Test-Path $vbs) {
         Start-Process -FilePath "wscript.exe" -ArgumentList "`"$vbs`"" -WindowStyle Hidden
-        Write-Host "[OK] Antigravity dang mo -> da khoi chay Popup noi Vestormer Token Live!" -ForegroundColor Green
+        Write-Host "[OK] Antigravity dang mo -> da khoi chay Popup noi Antigravity Token Live!" -ForegroundColor Green
     }
-    Write-Host "[LUU Y] Neu chua thay tab Vestormer Token Live o thanh ben, hay khoi dong lai Antigravity 1 lan." -ForegroundColor Cyan
+    Write-Host "[LUU Y] Neu chua thay tab Antigravity Token Live o thanh ben, hay khoi dong lai Antigravity 1 lan." -ForegroundColor Cyan
 } else {
-    Write-Host "[XONG] Hay mo Antigravity len: Vestormer Token Live se tu dong chay cung luc!" -ForegroundColor Cyan
+    Write-Host "[XONG] Hay mo Antigravity len: Antigravity Token Live se tu dong chay cung luc!" -ForegroundColor Cyan
 }

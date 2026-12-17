@@ -45,13 +45,13 @@ fs.writeFileSync(path.join(pluginDir, 'server', 'app.html'), bundledHtml, 'utf8'
 // 3. Manifest & Config
 fs.writeFileSync(path.join(pluginDir, 'plugin.json'), JSON.stringify({
     name: 'vestormer',
-    displayName: 'Vestormer Token Live',
+    displayName: 'Antigravity Token Live',
     version,
     author: 'Vestormer',
     description: 'Theo dõi hạn mức Gemini (Weekly & 5-Hour Limit) theo thời gian thực với bảng Side Pane và Popup nổi Always-on-Top.',
     logo: 'assets/logo.png',
     suggestedPrompts: [
-        'Mở bảng theo dõi Vestormer Token Live',
+        'Mở bảng theo dõi Antigravity Token Live',
         'Kiểm tra hạn mức Gemini tuần và 5 giờ hiện tại',
     ],
 }, null, 2), 'utf8');
