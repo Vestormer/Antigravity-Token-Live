@@ -1,6 +1,19 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
 
-const app = new App({ name: 'Vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0' }, {});
+const app = new App({ name: 'Vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0' }, {});
+const params = new URLSearchParams(location.search);
+const isEmbedCliControl = params.get('embed') === 'cli-control';
+const isGalaxyBackdrop = params.get('backdrop') === 'galaxy-glass';
+function syncGlassMode() {
+    const root = document.documentElement;
+    const had = root.classList.contains('glass-mode');
+    if (had) root.classList.remove('glass-mode');
+    const bg = getComputedStyle(document.body).backgroundColor || '';
+    const m = bg.match(/^rgba\([^)]+,\s*([\d.]+)\)$/i);
+    const transparentHost = bg === 'transparent' || (m && parseFloat(m[1]) < 0.85);
+    root.classList.toggle('glass-mode', isEmbedCliControl || isGalaxyBackdrop || transparentHost);
+}
+const isHttpMode = /^https?:$/i.test(location.protocol) && (location.hostname === 'localhost' || location.hostname === ['127', '0', '0', '1'].join('.'));
 const $ = (id) => document.getElementById(id);
 
 const ui = {
@@ -24,6 +37,7 @@ const ui = {
     historyWrap: $('history-wrap'),
     historyToggle: $('history-toggle'),
     historySummary: $('history-summary'),
+    historyFilters: $('history-filters'),
     historyList: $('history-list'),
     runTooltip: $('run-tooltip'),
 };
@@ -50,6 +64,7 @@ const I18N = {
         noProcess: 'Antigravity process not found.', connectFail: 'Local connection failed',
         readErr: 'Unable to read local quota data.', updated: 'Updated',
         histTitle: 'Session History (% Weekly)', histEmpty: 'No session history yet.',
+        filterAll: 'All', hostOffline: 'Waiting for Antigravity', hostOfflineHint: 'Open Antigravity Desktop, IDE, or CLI for live % updates', histEmptyFiltered: 'No sessions match this filter.',
         histActive: 'Active', histReset: 'Weekly reset',
         dayToday: 'Today', dayYesterday: 'Yesterday', dayEarlier: 'Earlier',
         runConsuming: 'Consuming', runStopped: 'Stopped', runEmpty: 'No consumption runs yet.', runImg: '[Image]',
@@ -70,6 +85,7 @@ const I18N = {
         noProcess: 'Không tìm thấy tiến trình Antigravity đang chạy.', connectFail: 'Không kết nối được tiến trình cục bộ',
         readErr: 'Không đọc được dữ liệu cục bộ.', updated: 'Cập nhật',
         histTitle: 'Lịch sử phiên (% Tuần)', histEmpty: 'Chưa có dữ liệu phiên nào.',
+        filterAll: 'Tất cả', hostOffline: 'Chờ mở Antigravity', hostOfflineHint: 'Mở Antigravity Desktop, IDE hoặc CLI để cập nhật % trực tiếp', histEmptyFiltered: 'Không có phiên phù hợp bộ lọc.',
         histActive: 'Đang mở', histReset: 'Đã reset tuần',
         dayToday: 'Hôm nay', dayYesterday: 'Hôm qua', dayEarlier: 'Trước đó',
         runConsuming: 'Đang tiêu thụ', runStopped: 'Đã dừng', runEmpty: 'Chưa có hoạt động tiêu thụ nào.', runImg: '[Ảnh]',
@@ -86,7 +102,10 @@ let pollTimer = null;
 let isPolling = false;
 let lastData = null;
 let lastHistoryKey = '';
+let lastLocalConfigAt = 0;
+let isDraggingOpacity = false;
 const expandedSessions = new Set();
+let historyFilter = 'all';
 
 const t = () => I18N[lang] || I18N.en;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -184,16 +203,29 @@ function renderRunRow(r, d) {
     </div>`;
 }
 
+function startMsOf(s) {
+    const ms = Date.parse(String(s?.startAt || '').replace(' ', 'T'));
+    return Number.isNaN(ms) ? 0 : ms;
+}
+
 function renderHistory(list) {
-    const items = Array.isArray(list) ? list : [];
+    const allItems = Array.isArray(list) ? list : [];
+    const filtered = historyFilter === 'all' ? allItems : allItems.filter((s) => (s.source || 'desktop') === historyFilter);
+    const activeItems = [];
+    const closedItems = [];
+    for (const s of filtered) (s?.active ? activeItems : closedItems).push(s);
+    activeItems.sort((a, b) => startMsOf(a) - startMsOf(b));
+    const items = activeItems.concat(closedItems);
     const d = t();
-    const key = `${lang}|${JSON.stringify(items)}`;
+    const key = `${lang}|${historyFilter}|${JSON.stringify(items)}`;
     if (key === lastHistoryKey) return;
     lastHistoryKey = key;
 
-    ui.historySummary.textContent = items.length ? `${d.histTitle} · ${items.length}` : d.histTitle;
+    ui.historySummary.textContent = allItems.length
+        ? (historyFilter === 'all' ? `${d.histTitle} · ${allItems.length}` : `${d.histTitle} · ${items.length}/${allItems.length}`)
+        : d.histTitle;
     if (!items.length) {
-        ui.historyList.innerHTML = `<div class="history-empty">${d.histEmpty}</div>`;
+        ui.historyList.innerHTML = `<div class="history-empty">${allItems.length ? d.histEmptyFiltered : d.histEmpty}</div>`;
         return;
     }
 
@@ -201,7 +233,7 @@ function renderHistory(list) {
     for (const s of items) {
         const day = String(s.startAt || '').slice(0, 10);
         if (!day || Number(s.endWeekly) > Number(s.startWeekly) + 15) continue;
-        dayTotals[day] = (dayTotals[day] || 0) + Math.max(0, Number(s.usedWeekly) || 0);
+        dayTotals[day] = Number(((dayTotals[day] || 0) + Math.max(0, Number(s.usedWeekly) || 0)).toFixed(2));
     }
 
     let lastDay = '';
@@ -216,7 +248,7 @@ function renderHistory(list) {
         }
         lastDay = day;
 
-        const sid = `${s.startAt || ''}|${s.lsPid ?? ''}`;
+        const sid = `${s.startAt || ''}|${s.lsPid ?? ''}|${s.source || 'desktop'}`;
         const isOpen = expandedSessions.has(sid);
         const start = esc(shortTime(s.startAt));
         const end = s.active ? `<span class="history-active">${d.histActive}</span>` : esc(shortTime(s.endAt));
@@ -229,9 +261,14 @@ function renderHistory(list) {
             ? s.runs.map((r) => renderRunRow(r, d)).join('')
             : `<div class="run-empty">${d.runEmpty}</div>`;
 
+        const srcBadge = s.source === 'ide'
+            ? '<span class="history-source-ide" title="Antigravity IDE">IDE</span>'
+            : s.source === 'cli'
+                ? '<span class="history-source-cli" title="Antigravity CLI">CLI</span>'
+                : '<span class="history-source-des" title="Antigravity Desktop">DES</span>';
         return `${dayHdr}<div class="history-group${isOpen ? ' expanded' : ''}" data-sid="${esc(sid)}">
             <div class="history-item">
-                <span class="history-time">${start} → ${end}</span>
+                <span class="history-time">${srcBadge}${start} → ${end}</span>
                 <span class="history-nums"><span>${range}</span><span class="${usedCls}">${usedText}</span></span>
             </div>
             <div class="history-runs">${runsHtml}</div>
@@ -344,15 +381,20 @@ function setProGate(blocked) {
     ui.updatedAt.classList.toggle('hidden', blocked);
 }
 
-function render(data) {
+let cacheRefreshQueued = false;
+
+function render(data, syncPopup = true) {
     if (!data) return;
     lastData = data;
-    const d = t();
+    if (data.fromCache && !cacheRefreshQueued) {
+        cacheRefreshQueued = true;
+        setTimeout(() => void pollNow(false), 60);
+    }
 
-    if (data.popup) {
+    if (syncPopup && data.popup) {
         if (data.popup.lang && data.popup.lang !== lang) applyLang(data.popup.lang);
         if (typeof data.popup.enabled === 'boolean') ui.popupToggle.checked = data.popup.enabled;
-        if (typeof data.popup.bgOpacity === 'number' && document.activeElement !== ui.bgOpacitySlider) {
+        if (typeof data.popup.bgOpacity === 'number' && !isDraggingOpacity) {
             ui.bgOpacitySlider.value = String(data.popup.bgOpacity);
             ui.bgOpacityVal.textContent = `${data.popup.bgOpacity}%`;
         }
@@ -365,15 +407,25 @@ function render(data) {
             }
         }
     }
+    const d = t();
 
     if (!data.connected) {
         setProGate(false);
         ui.liveDot.className = 'live-dot offline';
+        if (data.offlineHost) {
+            ui.liveDot.className = 'live-dot waiting';
+            ui.liveText.textContent = d.hostOffline;
+            ui.updatedAt.textContent = d.hostOfflineHint;
+            ui.errorBanner.classList.add('hidden');
+            if (data.history) renderHistory(data.history);
+            return;
+        }
         ui.liveText.textContent = d.offline;
         ui.errorBanner.classList.remove('hidden');
         ui.errorBanner.textContent = data.errorCode === 'NO_PROCESS'
             ? d.noProcess
             : (data.errorCode === 'CONNECT_FAILED' ? `${d.connectFail}: ${data.error || ''}` : (data.error || d.readErr));
+        if (data.history) renderHistory(data.history);
         return;
     }
 
@@ -406,8 +458,11 @@ async function pollNow(manual = false) {
         ui.proRetryBtn.textContent = d.checking;
     }
     try {
-        const res = await app.callServerTool({ name: 'poll_gemini_quota', arguments: {} });
-        if (res?.structuredContent) render(res.structuredContent);
+        const reqAt = Date.now();
+        const sc = isHttpMode
+            ? await fetch('/api/poll', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+            : (await app.callServerTool({ name: 'poll_gemini_quota', arguments: {} }))?.structuredContent;
+        if (sc) render(sc, reqAt >= lastLocalConfigAt);
     } catch (err) {
         ui.liveDot.className = 'live-dot offline';
         ui.liveText.textContent = t().err;
@@ -431,8 +486,13 @@ function restartPolling() {
 }
 
 async function syncConfig(payload) {
+    lastLocalConfigAt = Date.now();
     try {
-        await app.callServerTool({ name: 'configure_popup', arguments: payload });
+        if (isHttpMode) {
+            await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        } else {
+            await app.callServerTool({ name: 'configure_popup', arguments: payload });
+        }
     } catch { /* ignore */ }
 }
 
@@ -446,6 +506,14 @@ ui.langSelect.addEventListener('change', (e) => {
 ui.refreshBtn.addEventListener('click', () => { void syncConfig({ forceRefresh: true }); void pollNow(true); });
 ui.proRetryBtn.addEventListener('click', () => void pollNow(true));
 ui.historyToggle.addEventListener('click', () => ui.historyWrap.classList.toggle('open'));
+ui.historyFilters?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.history-filter-btn');
+    if (!btn) return;
+    historyFilter = btn.getAttribute('data-source') || 'all';
+    ui.historyFilters.querySelectorAll('.history-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    lastHistoryKey = '';
+    if (lastData?.history) renderHistory(lastData.history);
+});
 let pinnedBtn = null;
 function promptsHtml(badge) {
     try {
@@ -509,6 +577,9 @@ document.addEventListener('click', (e) => {
 });
 ui.popupToggle.addEventListener('change', (e) => void syncConfig({ enabled: Boolean(e.target.checked) }));
 let opacityTimer = null;
+ui.bgOpacitySlider.addEventListener('pointerdown', () => { isDraggingOpacity = true; });
+window.addEventListener('pointerup', () => { isDraggingOpacity = false; });
+window.addEventListener('pointercancel', () => { isDraggingOpacity = false; });
 ui.bgOpacitySlider.addEventListener('input', (e) => {
     const val = Number(e.target.value);
     ui.bgOpacityVal.textContent = `${val}%`;
@@ -516,6 +587,7 @@ ui.bgOpacitySlider.addEventListener('input', (e) => {
     opacityTimer = setTimeout(() => void syncConfig({ bgOpacity: val }), 120);
 });
 ui.bgOpacitySlider.addEventListener('change', (e) => {
+    isDraggingOpacity = false;
     clearTimeout(opacityTimer);
     void syncConfig({ bgOpacity: Number(e.target.value) });
 });
@@ -532,13 +604,22 @@ app.ontoolresult = (res) => { if (res?.structuredContent) render(res.structuredC
 app.onhostcontextchanged = (ctx) => {
     if (ctx?.theme) applyDocumentTheme(ctx.theme);
     if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+    syncGlassMode();
 };
 
 applyLang('en');
-await app.connect();
-const ctx = app.getHostContext();
-if (ctx?.theme) applyDocumentTheme(ctx.theme);
-if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+if (isEmbedCliControl) {
+    document.body.classList.add('embed-cli-control');
+    ui.historyWrap?.classList.add('open');
+}
+syncGlassMode();
+if (!isHttpMode) {
+    await app.connect();
+    const ctx = app.getHostContext();
+    if (ctx?.theme) applyDocumentTheme(ctx.theme);
+    if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+    syncGlassMode();
+}
 
 setInterval(() => {
     document.querySelectorAll('.live-countdown').forEach((node) => {
@@ -550,5 +631,8 @@ setInterval(() => {
     });
 }, 1000);
 
+window.addEventListener('focus', () => void pollNow(false));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void pollNow(false); });
+document.addEventListener('contextmenu', (e) => e.preventDefault());
 restartPolling();
 if (!lastData) void pollNow(false);

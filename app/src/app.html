@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Antigravity Token Live</title>
 <style>
+  :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, .history-panel { scrollbar-width: none; -ms-overflow-style: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar, .history-panel::-webkit-scrollbar { display: none; width: 0; height: 0; }
   body {
     background: var(--color-background-primary, #0f1117);
     color: var(--color-text-primary, #f1f5f9);
@@ -15,6 +18,8 @@
     padding: 14px;
   }
   .container { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  body.embed-cli-control { padding: 8px 10px; }
+  body.embed-cli-control .container { max-width: 100%; gap: 10px; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     padding-bottom: 10px; border-bottom: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.2));
@@ -29,6 +34,7 @@
   .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
   .live-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
   .live-dot.offline { background: #ef4444; }
+  .live-dot.waiting { background: #f59e0b; box-shadow: none; }
   .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .popup-toggle {
     display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600;
@@ -49,6 +55,7 @@
     border: 1px solid var(--color-border-primary, rgba(148, 163, 184, 0.28));
     border-radius: 6px; padding: 3px 7px; font-size: 11.5px; cursor: pointer; font-family: inherit;
   }
+  select, select option { background-color: #161b26; color: #f1f5f9; }
   button:hover:not(:disabled) { background: var(--color-background-tertiary, rgba(255, 255, 255, 0.13)); }
   button:disabled { opacity: 0.6; cursor: default; }
   .opacity-ctrl {
@@ -108,7 +115,13 @@
     max-height: 0; opacity: 0; overflow: hidden;
     transition: max-height 0.25s ease, opacity 0.2s ease;
   }
-  .history-wrap.open .history-panel { max-height: 280px; opacity: 1; overflow-y: auto; }
+  .history-wrap.open .history-panel { max-height: none; opacity: 1; overflow-y: visible; }
+  .history-filters { display: flex; align-items: center; gap: 6px; padding: 6px 2px 4px; flex-wrap: wrap; }
+  .history-filter-btn { font-size: 10.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; cursor: pointer; background: rgba(255, 255, 255, 0.04); color: var(--color-text-secondary, #cbd5e1); border: 1px solid var(--color-border-secondary, rgba(148, 163, 184, 0.22)); transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+  .history-filter-btn:hover { background: rgba(255, 255, 255, 0.1); }
+  .history-filter-btn.active { color: #f1f5f9; background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); }
+  .history-filter-btn[data-source="cli"].active { color: #34d399; background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.5); }
+  .history-filter-btn[data-source="ide"].active { color: #a78bfa; background: rgba(167, 139, 250, 0.16); border-color: rgba(167, 139, 250, 0.5); }
   .history-list { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
   .history-day-label {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -137,6 +150,10 @@
   .history-used { font-weight: 700; color: var(--color-text-warning, #f59e0b); }
   .history-used.zero { color: var(--color-text-tertiary, #94a3b8); font-weight: 500; }
   .history-active { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid #22c55e; color: #4ade80; }
+  .history-source-ide, .history-source-des, .history-source-cli { font-size: 9.5px; font-weight: 700; padding: 1px 5px; margin-right: 6px; border-radius: 999px; vertical-align: middle; }
+  .history-source-ide { color: #a78bfa; background: rgba(167, 139, 250, 0.14); border: 1px solid rgba(167, 139, 250, 0.45); }
+  .history-source-des { color: #38bdf8; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); }
+  .history-source-cli { color: #34d399; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); }
   .history-runs {
     display: none; flex-direction: column; gap: 4px;
     margin: 4px 0 2px 12px; padding-left: 10px;
@@ -188,6 +205,47 @@
   .run-tooltip.list div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .history-empty { text-align: center; padding: 10px; font-size: 11.5px; color: var(--color-text-tertiary, #94a3b8); }
   .updated-at { font-size: 11px; color: var(--color-text-tertiary, #94a3b8); text-align: right; }
+
+  html.glass-mode { background: transparent !important; }
+  html.glass-mode body { background: rgba(5, 9, 20, 0.30) !important; color: #f1f5f9 !important; }
+  html.glass-mode .topbar { border-bottom-color: rgba(148, 163, 184, 0.20) !important; }
+  html.glass-mode .window-card,
+  html.glass-mode .pro-gate {
+    background: rgba(10, 17, 36, 0.62) !important;
+    border-color: rgba(148, 163, 184, 0.24) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  html.glass-mode .history-toggle,
+  html.glass-mode .history-item {
+    background: rgba(10, 17, 36, 0.64) !important;
+    border-color: rgba(148, 163, 184, 0.20) !important;
+  }
+  html.glass-mode .history-toggle { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  html.glass-mode .history-item:hover { background: rgba(20, 34, 66, 0.74) !important; border-color: rgba(56, 189, 248, 0.36) !important; }
+  html.glass-mode .history-run { background: rgba(7, 13, 28, 0.56) !important; border-color: rgba(148, 163, 184, 0.16) !important; }
+  html.glass-mode .live-pill,
+  html.glass-mode .popup-toggle,
+  html.glass-mode .opacity-ctrl,
+  html.glass-mode select,
+  html.glass-mode button,
+  html.glass-mode .history-filter-btn {
+    background: rgba(10, 18, 38, 0.54) !important;
+    border-color: rgba(148, 163, 184, 0.24) !important;
+    color: #f1f5f9 !important;
+  }
+  html.glass-mode button:hover:not(:disabled),
+  html.glass-mode .history-filter-btn:hover { background: rgba(22, 38, 72, 0.68) !important; border-color: rgba(56, 189, 248, 0.42) !important; }
+  html.glass-mode .history-filter-btn.active { background: rgba(56, 189, 248, 0.22) !important; border-color: rgba(56, 189, 248, 0.55) !important; }
+  html.glass-mode .history-filter-btn[data-source="cli"].active { color: #34d399 !important; background: rgba(52, 211, 153, 0.20) !important; border-color: rgba(52, 211, 153, 0.52) !important; }
+  html.glass-mode .history-filter-btn[data-source="ide"].active { color: #a78bfa !important; background: rgba(167, 139, 250, 0.20) !important; border-color: rgba(167, 139, 250, 0.52) !important; }
+  html.glass-mode select option { background-color: #0b1224 !important; color: #f1f5f9 !important; }
+  html.glass-mode .run-tooltip {
+    background: rgba(10, 17, 36, 0.92) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 </style>
 </head>
 <body>
@@ -281,6 +339,12 @@
         <span id="history-summary">Session History (% Weekly)</span>
       </button>
       <div class="history-panel">
+        <div id="history-filters" class="history-filters" role="tablist" aria-label="Filter history by source">
+          <button type="button" class="history-filter-btn active" data-source="all" data-i18n="filterAll">All</button>
+          <button type="button" class="history-filter-btn" data-source="cli">CLI</button>
+          <button type="button" class="history-filter-btn" data-source="ide">IDE</button>
+          <button type="button" class="history-filter-btn" data-source="desktop">DES</button>
+        </div>
         <div id="history-list" class="history-list"></div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { spawn } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -13,6 +13,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { fetchLiveGeminiQuota } from './quota.mjs';
 import { ensureHistoryFile, finalizeActiveSession, getHistoryList, hasPendingRun, recordWeeklyTick } from './history.mjs';
+import { startHttpDaemon } from './httpBridge.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://vestormer/app.html';
@@ -28,6 +29,30 @@ let widgetLaunched = false;
 let retryTimer = null;
 let finalized = false;
 let lastClientPollAt = 0;
+let lastGoodState = null;
+let lastSafeData = null;
+let quotaInFlight = null;
+
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+function detectAppSource() {
+    const execPath = process.execPath || '';
+    if (/antigravity ide/i.test(execPath)) return 'ide';
+    if (/[\\/]agy(\.exe)?$/i.test(execPath)) return 'cli';
+    if (process.platform === 'win32' && process.ppid > 0) {
+        try {
+            const out = execFileSync('tasklist', ['/FI', `PID eq ${process.ppid}`, '/FO', 'CSV', '/NH'], {
+                encoding: 'utf8',
+                timeout: 3000,
+                windowsHide: true,
+            });
+            if (/\bagy\.exe\b/i.test(out)) return 'cli';
+            if (/antigravity ide/i.test(out)) return 'ide';
+        } catch { /* fallback to desktop */ }
+    }
+    return 'desktop';
+}
+const APP_SOURCE = detectAppSource();
 
 function formatNow() {
     const d = new Date();
@@ -42,23 +67,28 @@ const clampOpacity = (v) => {
 
 function readState() {
     const def = { enabled: true, blocked: false, collapsed: false, pollIntervalSec: 5, bgOpacity: 100, lang: 'en', refreshNonce: 0 };
-    try {
-        if (!fs.existsSync(STATE_FILE)) return def;
-        const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-        const legacyOp = raw.bgMode === 'transparent' ? 0 : (raw.bgMode === 'default' && raw.bgOpacity == null ? 100 : raw.bgOpacity);
-        return {
-            ...raw,
-            enabled: typeof raw.enabled === 'boolean' ? raw.enabled : true,
-            blocked: Boolean(raw.blocked),
-            collapsed: Boolean(raw.collapsed),
-            pollIntervalSec: VALID_POLL.includes(Number(raw.pollIntervalSec)) ? Number(raw.pollIntervalSec) : 5,
-            bgOpacity: clampOpacity(legacyOp),
-            lang: VALID_LANG.includes(raw.lang) ? raw.lang : 'en',
-            refreshNonce: Number(raw.refreshNonce) || 0,
-        };
-    } catch {
-        return def;
+    if (!fs.existsSync(STATE_FILE)) return def;
+    for (let i = 0; i < 3; i++) {
+        try {
+            const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+            const legacyOp = raw.bgMode === 'transparent' ? 0 : (raw.bgMode === 'default' && raw.bgOpacity == null ? 100 : raw.bgOpacity);
+            const state = {
+                ...raw,
+                enabled: typeof raw.enabled === 'boolean' ? raw.enabled : true,
+                blocked: Boolean(raw.blocked),
+                collapsed: Boolean(raw.collapsed),
+                pollIntervalSec: VALID_POLL.includes(Number(raw.pollIntervalSec)) ? Number(raw.pollIntervalSec) : 5,
+                bgOpacity: clampOpacity(legacyOp),
+                lang: VALID_LANG.includes(raw.lang) ? raw.lang : 'en',
+                refreshNonce: Number(raw.refreshNonce) || 0,
+            };
+            lastGoodState = state;
+            return state;
+        } catch {
+            if (i < 2) sleepSync(25);
+        }
     }
+    return lastGoodState ? { ...lastGoodState } : def;
 }
 
 function writeState(patch) {
@@ -67,10 +97,19 @@ function writeState(patch) {
     next.pollIntervalSec = VALID_POLL.includes(Number(next.pollIntervalSec)) ? Number(next.pollIntervalSec) : 5;
     next.bgOpacity = clampOpacity(next.bgOpacity);
     next.lang = VALID_LANG.includes(next.lang) ? next.lang : 'en';
-    try {
-        fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-        fs.writeFileSync(STATE_FILE, JSON.stringify(next), 'utf8');
-    } catch { /* ignore */ }
+    const tmp = `${STATE_FILE}.${process.pid}.tmp`;
+    for (let i = 0; i < 3; i++) {
+        try {
+            fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+            fs.writeFileSync(tmp, JSON.stringify(next), 'utf8');
+            fs.renameSync(tmp, STATE_FILE);
+            lastGoodState = next;
+            break;
+        } catch {
+            try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch { /* ignore */ }
+            if (i < 2) sleepSync(25);
+        }
+    }
     return { enabled: next.enabled, pollIntervalSec: next.pollIntervalSec, bgOpacity: next.bgOpacity, lang: next.lang };
 }
 
@@ -86,7 +125,7 @@ function launchWidget() {
 function setRetryLoop(active) {
     if (active && !retryTimer) {
         retryTimer = setInterval(async () => {
-            try { processQuota(await fetchLiveGeminiQuota()); } catch { /* ignore */ }
+            try { processQuota(await fetchLiveGeminiQuota(process.ppid, APP_SOURCE)); } catch { /* ignore */ }
         }, 10000);
         retryTimer.unref();
     } else if (!active && retryTimer) {
@@ -97,11 +136,13 @@ function setRetryLoop(active) {
 
 function processQuota(data) {
     if (!data?.connected) return getHistoryList(lastAccountKey);
+    const { accountKey: _, runningAgents: __, ...safeData } = data;
+    lastSafeData = safeData;
     const key = data.accountKey || lastAccountKey || 'default';
     const timeStr = data.fetchedAtLocal || formatNow();
 
     if (lastAccountKey && lastAccountKey !== key) {
-        finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, timeStr);
+        finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, timeStr, APP_SOURCE, { callerPid: process.ppid });
         lastWeeklyPct = null;
     }
     lastAccountKey = key;
@@ -116,6 +157,7 @@ function processQuota(data) {
         return [];
     }
     if (st.blocked) widgetLaunched = false;
+    if (!st.enabled) widgetLaunched = false;
     if (st.enabled && !widgetLaunched) {
         widgetLaunched = true;
         launchWidget();
@@ -124,18 +166,33 @@ function processQuota(data) {
     const wPct = data.windows?.weekly?.available ? data.windows.weekly.remainingPercentage : null;
     if (typeof wPct === 'number') {
         lastWeeklyPct = wPct;
-        return recordWeeklyTick(key, lastLsPid, wPct, timeStr, data.runningAgents);
+        return recordWeeklyTick(key, lastLsPid, wPct, timeStr, data.runningAgents, APP_SOURCE);
     }
     return getHistoryList(key);
 }
 
-async function getQuotaPayload() {
+function fetchQuotaDedup(forceRefresh = true) {
+    if (!quotaInFlight) {
+        quotaInFlight = (async () => {
+            const data = await fetchLiveGeminiQuota(process.ppid, APP_SOURCE, { forceRefresh });
+            const history = processQuota(data);
+            return { data, history };
+        })().finally(() => { quotaInFlight = null; });
+    }
+    return quotaInFlight;
+}
+
+const buildPopup = (st) => ({ enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang });
+
+async function getQuotaPayload({ allowCache = false } = {}) {
     lastClientPollAt = Date.now();
     const st = readState();
-    const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
+    const popup = buildPopup(st);
+    if (allowCache && lastSafeData) {
+        return { ...lastSafeData, fromCache: true, popup, history: getHistoryList(lastAccountKey) };
+    }
     try {
-        const data = await fetchLiveGeminiQuota();
-        const history = processQuota(data);
+        const { data, history } = await fetchQuotaDedup(!allowCache);
         const { accountKey: _, runningAgents: __, ...safeData } = data;
         return { ...safeData, popup, history };
     } catch (err) {
@@ -153,15 +210,26 @@ async function getQuotaPayload() {
 }
 
 function formatSummary(data) {
-    if (!data.connected) return `Vestormer: ${data.error}`;
-    if (data.requiresPro) return 'Antigravity Token Live: Cần gói Google AI Pro để theo dõi đầy đủ 2 cửa sổ hạn mức (Tuần & 5 Giờ).';
+    const vi = data?.popup?.lang === 'vi';
+    if (!data.connected) return `Antigravity Token Live: ${data.error}`;
+    if (data.requiresPro) {
+        return vi
+            ? 'Antigravity Token Live: Cần gói Google AI Pro để theo dõi đầy đủ 2 cửa sổ hạn mức (Tuần & 5 Giờ).'
+            : 'Antigravity Token Live: Google AI Pro is required to track both quota windows (Weekly & 5-Hour).';
+    }
     const fmt = (label, w) => w?.available
-        ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% còn lại (${w.timeUntilResetFormatted}, lúc ${w.resetTimeLocal})`
-        : `- ${label}: Chưa nhận được dữ liệu`;
-    return ['Antigravity Token Live', fmt('Weekly Limit', data.windows.weekly), fmt('5-Hour Limit', data.windows.fiveHour)].join('\n');
+        ? (vi
+            ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% còn lại (${w.timeUntilResetFormatted}, lúc ${w.resetTimeLocal})`
+            : `- ${label}: ${w.remainingPercentage.toFixed(2)}% remaining (${w.timeUntilResetFormatted}, at ${w.resetTimeLocal})`)
+        : `- ${label}: ${vi ? 'Chưa nhận được dữ liệu' : 'No data yet'}`;
+    return [
+        'Antigravity Token Live',
+        fmt(vi ? 'Giới hạn Tuần' : 'Weekly Limit', data.windows.weekly),
+        fmt(vi ? 'Giới hạn 5 Giờ' : '5-Hour Limit', data.windows.fiveHour),
+    ].join('\n');
 }
 
-const server = new Server({ name: 'vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0' }, { capabilities: { tools: {}, resources: {} } });
+const server = new Server({ name: 'vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0' }, { capabilities: { tools: {}, resources: {} } });
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     resources: [{ uri: APP_URI, name: 'Antigravity Token Live', mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }],
@@ -229,7 +297,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
         const popup = writeState(patch);
         if (!popup.enabled) widgetLaunched = false;
-        else if (!cur.blocked) {
+        else if (!cur.blocked && (!cur.enabled || !widgetLaunched)) {
             widgetLaunched = true;
             launchWidget();
         }
@@ -238,7 +306,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name !== 'open_gemini_monitor' && name !== 'poll_gemini_quota') {
         throw new Error(`Unknown tool: ${name}`);
     }
-    const data = await getQuotaPayload();
+    const data = await getQuotaPayload({ allowCache: name === 'open_gemini_monitor' });
     return { content: [{ type: 'text', text: formatSummary(data) }], structuredContent: data };
 });
 
@@ -246,7 +314,7 @@ async function initSessionTracking() {
     ensureHistoryFile();
     for (let i = 0; i < 3; i++) {
         try {
-            processQuota(await fetchLiveGeminiQuota());
+            await fetchQuotaDedup(false);
             return;
         } catch {
             await new Promise((r) => setTimeout(r, 3000));
@@ -259,7 +327,7 @@ async function shutdownSession(exitAfter = false) {
     finalized = true;
     try {
         const data = await Promise.race([
-            fetchLiveGeminiQuota(),
+            fetchLiveGeminiQuota(process.ppid, APP_SOURCE),
             new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1200)),
         ]);
         if (data?.accountKey && (!lastAccountKey || data.accountKey === lastAccountKey)) {
@@ -270,28 +338,39 @@ async function shutdownSession(exitAfter = false) {
             }
         }
     } catch { /* use last known value */ }
-    finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, formatNow());
+    finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, formatNow(), APP_SOURCE, { callerPid: process.ppid });
     if (exitAfter) process.exit(0);
 }
 
-await server.connect(new StdioServerTransport());
-void initSessionTracking();
+if (process.argv.includes('--http-daemon')) {
+    await startHttpDaemon({
+        readState,
+        writeState,
+        launchWidget,
+        appHtmlPath: path.join(__dirname, 'app.html'),
+        logoPath: path.join(__dirname, '..', 'assets', 'logo.png'),
+        version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0',
+    });
+} else {
+    await server.connect(new StdioServerTransport());
+    void initSessionTracking();
 
-function scheduleBgPoll() {
-    const delay = hasPendingRun(lastAccountKey) ? 2000 : 5000;
-    const timer = setTimeout(async () => {
-        try {
-            if (Date.now() - lastClientPollAt >= 1800) {
-                processQuota(await fetchLiveGeminiQuota());
-            }
-        } catch { /* ignore background poll errors */ }
-        if (!finalized) scheduleBgPoll();
-    }, delay);
-    timer.unref();
+    function scheduleBgPoll() {
+        const delay = hasPendingRun(lastAccountKey, APP_SOURCE) ? 2000 : 5000;
+        const timer = setTimeout(async () => {
+            try {
+                if (Date.now() - lastClientPollAt >= 1800) {
+                    await fetchQuotaDedup(true);
+                }
+            } catch { /* ignore background poll errors */ }
+            if (!finalized) scheduleBgPoll();
+        }, delay);
+        timer.unref();
+    }
+    scheduleBgPoll();
+
+    process.stdin.on('end', () => void shutdownSession(true));
+    process.stdin.on('close', () => void shutdownSession(true));
+    process.on('SIGTERM', () => void shutdownSession(true));
+    process.on('SIGINT', () => void shutdownSession(true));
 }
-scheduleBgPoll();
-
-process.stdin.on('end', () => void shutdownSession(true));
-process.stdin.on('close', () => void shutdownSession(true));
-process.on('SIGTERM', () => void shutdownSession(true));
-process.on('SIGINT', () => void shutdownSession(true));

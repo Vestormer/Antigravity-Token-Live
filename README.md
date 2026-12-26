@@ -10,14 +10,15 @@
 
 A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-Top Windows Floating Widget** for monitoring **Gemini** quota (**Weekly Limit** and **5-Hour Limit**) in real time.
 
-> 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Antigravity-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Installer (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/archive/refs/heads/main.zip)**
+> 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Antigravity-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Latest Release (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/releases/latest)**
 
 > [!WARNING]
-> **What's New (Dec 15, 2026) — Per-Day History & Per-Prompt Run Tracking:**
-> - **Grouped by Day & Daily Total (`1.1.1`):** Automatically groups sessions into *Today*, *Yesterday*, and *Earlier · dd/MM/yyyy* (EN & VI), with a right-aligned purple daily `%` total (`-XX.XX%` / `0.00%`) directly above the session percentages.
-> - **Per-Prompt Sub-Runs (`Consuming` / `Stopped`):** Click any session row to inspect exact `% Weekly` usage per prompt (6-word preview read locally from `transcript.jsonl`, smart 6s settle window & auto-split for back-to-back prompts).
-> - **Parallel Agent Badge & `0.00%` Info:** Overlapping runs display a clickable count badge (`2`, `3`...) listing active prompts; `0.00%` runs include an `(i)` tip explaining sub-0.01% usage or backend sync delay.
-> - **Dynamic Background Polling (`2s` / `5s`):** Polls every `2s` while Agents run and relaxes to `5s` when idle — accurate even when only the Floating Popup is open.
+> **What's New in `v2.0.0` (Dec 26, 2026) — Multi-Source Support, Plugin Slot & Clean Release:**
+> - **Simultaneous `DES`, `IDE` & `CLI` Support (`v2.0.0`):** Supports Antigravity Desktop (`DES`), Antigravity IDE (`IDE`), and Antigravity CLI (`CLI`)—auto-locks `lockedPid` to the parent process, displays color-coded `DES` / `IDE` / `CLI` badges, and adds an `All / CLI / IDE / DES` source filter bar.
+> - **Plugin Slot with `Antigravity CLI Control`:** Auto-registers/unregisters in `~/.gemini/antigravity/cli-control-plugins.json` and runs a lightweight local background HTTP daemon (`127.0.0.1:4415`, auto-switches port when busy) to embed the full Token Live UI into `Antigravity CLI Control` (full `CLI / IDE / DES` history remains viewable even when Desktop/IDE is closed).
+> - **Safe Multi-Process `History.json` Sync:** Uses exclusive file lock `History.json.lock` (`wx`, auto-cleans stale locks > 5s) + atomic writes, `fresherPct` to prevent double-counting `%`, dead-session auto-close (`isPidAlive`), and a cap of max `100` sessions/account (preserving active sessions).
+> - **Upgraded Installer/Uninstaller & Clean Release Package:** Release `.zip` ships with just 4 top-level items (`Install.cmd`, `Uninstall.cmd`, `app/`, `History.json`); supports `Antigravity IDE.exe` fallback (`ELECTRON_RUN_AS_NODE=1`) when Node.js is absent; `Uninstall.cmd` stops the IDE fallback + background HTTP daemon cleanly, removes the plugin entry from `cli-control-plugins.json`, and preserves `History.json`. Bilingual EN/VI MCP summaries are also supported.
+> - **Note:** When running Desktop & IDE side by side with 2 different Google accounts, each Side Pane locks to its own session, while the floating Popup follows the most recently active session.
 
 > [!IMPORTANT]
 > **Google AI Pro Required:** The entire **Antigravity Token Live** plugin (both the main dashboard, session history, and floating popup) requires a **Google AI Pro** account with both Weekly & 5-Hour quota windows. **Google Free accounts are not supported.**
@@ -64,17 +65,17 @@ A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-
 ## 💻 System Requirements
 
 - **OS:** Windows 10 / 11 (64-bit) *(macOS and Linux are not supported yet)*
-- **Host:** Antigravity 2.0 Desktop
+- **Host:** Antigravity 2.0 Desktop, Antigravity IDE, or Antigravity CLI
 - **Account:** **Google AI Pro** *(Google Free accounts are not supported)*
-- **Runtime:** Node.js is **not required** (automatically falls back to `Antigravity.exe`)
+- **Runtime:** Node.js is **not required** for end users (automatically falls back to `Antigravity.exe` or `Antigravity IDE.exe`)
 
 ---
 
 ## 🚀 Quick Installation (Windows)
 
-No `npm install` or manual configuration required:
+No `npm install` or manual configuration required for end users:
 
-1. Download or clone this repository to your computer.
+1. Download **`Antigravity-Token-Live-v2.0.0.zip`** from **Releases** and extract it (contains 4 clean items: `Install.cmd`, `Uninstall.cmd`, `app/`, and `History.json`).
 2. Double-click **`Install.cmd`**. *(If Windows prompts a Security Warning, see [FAQ & Troubleshooting](#-faq--troubleshooting) below.)*
 3. Open **Antigravity**:
    - The floating widget launches automatically.
@@ -148,14 +149,15 @@ Feel free to reach out directly via email at [dancumang12345@gmail.com](mailto:d
 
 ## 🛠️ Developer Guide (Edit & Rebuild)
 
-Source files live in `app/src/` and `app/plugin/widget/widget.ps1`. After editing `app/src/`, run inside `app/`:
+Source files live in `app/src/` and `app/plugin/widget/widget.ps1`. Clone this repository, then install dependencies and build inside `app/`:
 
 ```bash
+cd app
 npm install
 npm run build
 ```
 
-`build.mjs` bundles the server and client UI into `app/plugin/server/` using `esbuild`, ready for `Install.cmd` (you can remove `app/node_modules/` afterward to keep the folder ~1.3 MB).
+`build.mjs` bundles the server and client UI into `app/plugin/server/` using `esbuild`, ready for `Install.cmd`. `app/node_modules/` and `Backup/` are gitignored and excluded from user release packages.
 
 ---
 

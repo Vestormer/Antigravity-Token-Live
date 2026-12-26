@@ -17,7 +17,8 @@ function Stop-VestormerProcesses {
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
         $_.ProcessId -ne $PID -and (
             ($_.Name -eq 'powershell.exe' -and $_.CommandLine -match '-File\s+"?[^"]*(vestormer|gemini-token-live|gemini-floating-widget)[\\/]widget[\\/]?widget\.ps1"?') -or
-            (($_.Name -eq 'node.exe' -or $_.Name -eq 'Antigravity.exe') -and $_.CommandLine -match '(vestormer|gemini-token-live)[\\/]server[\\/]index\.mjs')
+            ($_.Name -eq 'wscript.exe' -and $_.CommandLine -match '(vestormer|gemini-token-live)[\\/]widget[\\/]launch\.vbs') -or
+            (($_.Name -in 'node.exe', 'Antigravity.exe', 'Antigravity IDE.exe') -and $_.CommandLine -match '(vestormer|gemini-token-live)[\\/]server[\\/]index\.mjs')
         )
     } | ForEach-Object {
         Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
@@ -47,6 +48,23 @@ foreach ($sf in $states) {
         Remove-Item -Path $sf -Force -ErrorAction SilentlyContinue
         Write-Host "[OK] Da xoa state: $sf" -ForegroundColor Green
     }
+}
+
+$pluginsFile = Join-Path $env:USERPROFILE ".gemini\antigravity\cli-control-plugins.json"
+if (Test-Path $pluginsFile) {
+    try {
+        $existingPlugins = Get-Content $pluginsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        $kept = @()
+        if ($existingPlugins -is [System.Array]) {
+            $kept = @($existingPlugins | Where-Object { $_.id -ne 'antigravity-token-live' })
+        } elseif ($existingPlugins -and $existingPlugins.plugins) {
+            $kept = @($existingPlugins.plugins | Where-Object { $_.id -ne 'antigravity-token-live' })
+        }
+        $tmp = "$pluginsFile.$PID.tmp"
+        [System.IO.File]::WriteAllText($tmp, (@{ plugins = @($kept) } | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+        Move-Item -Path $tmp -Destination $pluginsFile -Force
+        Write-Host "[OK] Da go muc antigravity-token-live khoi cli-control-plugins.json" -ForegroundColor Green
+    } catch {}
 }
 
 Write-Host "[XONG] Da go bo sach se Antigravity Token Live." -ForegroundColor Cyan

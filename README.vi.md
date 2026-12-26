@@ -10,14 +10,15 @@
 
 Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-Top trên Windows**, chạy 100% cục bộ giúp theo dõi hạn mức **Gemini (Giới hạn Tuần & Giới hạn 5 Giờ)** theo thời gian thực.
 
-> 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Cài Đặt (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/archive/refs/heads/main.zip)**
+> 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Phát Hành Mới Nhất (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/releases/latest)**
 
 > [!WARNING]
-> **Cập Nhật Mới (15/12/2026) — Lịch Sử Theo Ngày & Theo Dõi Từng Đợt Lệnh Con:**
-> - **Gom nhóm theo ngày & Tổng % cả ngày (`1.1.1`):** Tự chia lịch sử thành *Hôm nay*, *Hôm qua*, *Trước đó · dd/MM/yyyy* (song ngữ EN/VI), kèm tổng `%` tiêu thụ cả ngày màu tím ở lề phải thẳng cột với phần `%` bên dưới.
-> - **Theo dõi từng đợt tiêu thụ con (`Đang tiêu thụ` / `Đã dừng`):** Bấm vào dòng phiên mẹ để xem từng câu lệnh đốt bao nhiêu `% Tuần` (trích 6 từ đầu cục bộ từ `transcript.jsonl`, tự chốt sau 6 giây nghỉ tay hoặc tách đợt ngay khi gửi lệnh tiếp).
-> - **Huy hiệu lệnh song song & nút `(i)` cho `0.00%`:** Khi 2+ Agent chạy cùng lúc hiện huy hiệu số (`2`, `3`...) bấm/rê chuột xem danh sách lệnh; đợt `0.00%` có nút `(i)` giải thích hao hụt `< 0.01%` hoặc độ trễ đồng bộ máy chủ.
-> - **Poll nền động (`2s` / `5s`):** Tự tăng tốc `2s` khi có Agent chạy và giãn `5s` lúc rảnh — đóng Side Pane chỉ mở Popup nổi vẫn ghi lịch sử con chuẩn xác.
+> **Cập Nhật Mới `v2.0.0` (26/12/2026) — Hỗ Trợ Đa Nguồn, Khe Plugin & Đóng Gói Gọn:**
+> - **Hỗ trợ đồng thời `DES`, `IDE` & `CLI` (`v2.0.0`):** Hỗ trợ Antigravity Desktop (`DES`), Antigravity IDE (`IDE`) & Antigravity CLI (`CLI`); tự khóa `lockedPid` theo tiến trình cha, hiển thị badge màu phân biệt `DES` / `IDE` / `CLI` kèm thanh lọc nguồn `Tất cả / CLI / IDE / DES`.
+> - **Tích hợp Khe Plugin với `Antigravity CLI Control`:** Tự đăng ký/gỡ bỏ trong `~/.gemini/antigravity/cli-control-plugins.json`, chạy HTTP daemon nền nhẹ cục bộ (`127.0.0.1:4415`, tự đổi cổng khi bận) cho phép nhúng trọn giao diện Token Live vào `Antigravity CLI Control` (kể cả khi chưa mở Desktop/IDE vẫn xem đủ lịch sử `CLI / IDE / DES`).
+> - **Đồng bộ đa tiến trình an toàn cho `History.json`:** Khóa tệp độc quyền `History.json.lock` (`wx`, tự dọn stale lock > 5s) + ghi nguyên tử, cơ chế `fresherPct` chống tính đúp `%`, tự chốt phiên chết (`isPidAlive`), và giới hạn gọn tối đa `100` phiên/tài khoản (bảo toàn phiên đang hoạt động).
+> - **Bộ cài/gỡ nâng cấp & Đóng gói phát hành gọn:** Bản phát hành `.zip` ngoài cùng chỉ gồm đúng 4 mục (`Install.cmd`, `Uninstall.cmd`, `app/`, `History.json`); hỗ trợ fallback `Antigravity IDE.exe` (`ELECTRON_RUN_AS_NODE=1`) khi máy không có Node.js; `Uninstall.cmd` dừng sạch tiến trình IDE fallback + HTTP daemon nền, gỡ mục plugin khỏi `cli-control-plugins.json` và giữ nguyên `History.json`. Hỗ trợ tóm tắt MCP song ngữ Anh – Việt.
+> - **Lưu ý:** Khi mở song song Desktop & IDE với 2 tài khoản Google khác nhau, mỗi Side Pane khóa đúng phiên của mình, còn Popup nổi bám theo phiên hoạt động gần nhất.
 
 > [!IMPORTANT]
 > **Yêu cầu Google AI Pro:** Toàn bộ chương trình **Antigravity Token Live** (bao gồm bảng điều khiển chính, lịch sử phiên và Popup nổi) chỉ hoạt động với tài khoản **Google AI Pro** có đủ 2 cửa sổ hạn mức Tuần & 5 Giờ. **Không hỗ trợ tài khoản Google Free.**
@@ -64,17 +65,17 @@ Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-To
 ## 💻 Yêu Cầu Hệ Thống
 
 - **Hệ điều hành:** Windows 10 / 11 (64-bit) *(chưa hỗ trợ macOS / Linux)*
-- **Phần mềm:** Antigravity 2.0 Desktop
+- **Phần mềm:** Antigravity 2.0 Desktop, Antigravity IDE hoặc Antigravity CLI
 - **Tài khoản:** **Google AI Pro** *(không hỗ trợ tài khoản Google Free)*
-- **Môi trường:** Không bắt buộc cài sẵn Node.js (tự fallback sang `Antigravity.exe`)
+- **Môi trường:** Người dùng không cần cài sẵn Node.js (tự fallback sang `Antigravity.exe` hoặc `Antigravity IDE.exe`)
 
 ---
 
 ## 🚀 Cài Đặt Nhanh (Windows)
 
-Không cần cài `npm` hay cấu hình thủ công:
+Người dùng cuối không cần cài `npm` hay cấu hình thủ công:
 
-1. Tải về (hoặc `git clone`) dự án này về máy.
+1. Tải **`Antigravity-Token-Live-v2.0.0.zip`** trong mục **Releases** và giải nén (ngoài cùng chỉ gồm 4 mục gọn gàng: `Install.cmd`, `Uninstall.cmd`, `app/` và `History.json`).
 2. Bấm đúp **`Install.cmd`**. *(Nếu Windows hiện bảng hỏi xác nhận bảo mật, xem mục [Câu Hỏi Thường Gặp](#-câu-hỏi-thường-gặp) bên dưới.)*
 3. Mở **Antigravity**:
    - Popup nổi tự động chạy cùng lúc.
@@ -148,14 +149,15 @@ Bạn có thể gửi email trực tiếp về [dancumang12345@gmail.com](mailto
 
 ## 🛠️ Dành Cho Nhà Phát Triển (Chỉnh Sửa & Build Lại)
 
-Mã nguồn nằm trong `app/src/` và `app/plugin/widget/widget.ps1`. Sau khi chỉnh sửa `app/src/`, mở terminal trong `app/` và chạy:
+Mã nguồn nằm trong `app/src/` và `app/plugin/widget/widget.ps1`. Lập trình viên `git clone` dự án về, cài `node_modules` và build lại trong thư mục `app/`:
 
 ```bash
+cd app
 npm install
 npm run build
 ```
 
-`build.mjs` sẽ tự đóng gói server và giao diện vào `app/plugin/server/` bằng `esbuild` (có thể xóa `app/node_modules/` sau khi build để giữ gọn ~1.3 MB).
+`build.mjs` sẽ tự đóng gói server và giao diện vào `app/plugin/server/` bằng `esbuild`, sẵn sàng chạy `Install.cmd`. Thư mục `app/node_modules/` và `Backup/` nằm trong `.gitignore` (chỉ lưu trên máy, không đẩy lên Git hay gói release).
 
 ---
 

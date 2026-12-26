@@ -1,7 +1,7 @@
 {
   "name": "vestormer",
-  "version": "1.1.1",
-  "description": "Vestormer — Real-time Gemini Quota Monitor (Weekly & 5-Hour Limit) for Antigravity with Always-on-Top Floating Widget.",
+  "version": "2.0.0",
+  "description": "Antigravity Token Live — Real-time Gemini Quota Monitor (Weekly & 5-Hour Limit) for Antigravity Desktop, IDE & CLI.",
   "author": "Vestormer",
   "license": "MIT",
   "private": true,

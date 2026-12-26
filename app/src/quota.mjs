@@ -4,6 +4,7 @@ import os from 'os';
 import path from 'path';
 
 let cachedEndpoint = null;
+let lockedPid = null;
 const promptCache = new Map();
 const CHUNK_BYTES = 65536;
 const MAX_BACK_BYTES = 524288;
@@ -34,7 +35,13 @@ function parseUserInputFromTail(tail) {
 }
 
 async function readLatestPrompt(convId, fallbackTitle) {
-    const tPath = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', convId, '.system_generated', 'logs', 'transcript.jsonl');
+    const base = path.join(os.homedir(), '.gemini');
+    let tPath = null;
+    for (const dir of ['antigravity', 'antigravity-cli', 'antigravity-ide']) {
+        const candidate = path.join(base, dir, 'brain', convId, '.system_generated', 'logs', 'transcript.jsonl');
+        try { await fs.access(candidate); tPath = candidate; break; } catch { /* next */ }
+    }
+    if (!tPath) return { stepIdx: null, prompt: clipWords(fallbackTitle, 6) };
     try {
         const st = await fs.stat(tPath);
         const cached = promptCache.get(convId);
@@ -113,26 +120,51 @@ function isPidAlive(pid) {
     }
 }
 
-async function discoverEndpoints() {
-    const list = cachedEndpoint ? [cachedEndpoint] : [];
-    const daemonDir = path.join(os.homedir(), '.gemini', 'antigravity', 'daemon');
+const HUB_DAEMON_ROOT = { dir: path.join(os.homedir(), '.gemini', 'antigravity', 'daemon'), re: /^hub_.*\.json$/i, tag: 'hub' };
+const CLI_DAEMON_ROOT = { dir: path.join(os.homedir(), '.gemini', 'antigravity-cli', 'daemon'), re: /^(cli_|hub_).*\.json$/i, tag: 'cli' };
+
+function rootsForSource(appSource) {
+    if (appSource === 'cli') return [CLI_DAEMON_ROOT];
+    if (appSource === 'desktop' || appSource === 'ide') return [HUB_DAEMON_ROOT];
+    return [HUB_DAEMON_ROOT, CLI_DAEMON_ROOT];
+}
+
+export async function discoverEndpoints(preferredPid = process.ppid, appSource = null) {
+    const roots = rootsForSource(appSource);
+    const allowedTags = new Set(roots.map((r) => r.tag));
+    const cacheOk = cachedEndpoint && allowedTags.has(cachedEndpoint.tag) && isPidAlive(cachedEndpoint.pid);
+    let list = [];
     try {
-        const files = (await fs.readdir(daemonDir)).filter((f) => /^hub_.*\.json$/i.test(f));
-        const metas = await Promise.all(files.map(async (name) => {
-            const full = path.join(daemonDir, name);
-            try {
-                const [st, raw] = await Promise.all([fs.stat(full), fs.readFile(full, 'utf8')]);
-                const data = JSON.parse(raw);
-                return data?.httpPort && data?.csrfToken
-                    ? { address: `127.0.0.1:${data.httpPort}`, csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs }
-                    : null;
-            } catch {
-                return null;
-            }
-        }));
-        const valid = metas.filter(Boolean).sort((a, b) => b.mtime - a.mtime);
-        list.push(...valid.filter((x) => x.alive), ...valid.filter((x) => !x.alive).slice(0, 2));
-    } catch { /* ignore */ }
+        const metas = (await Promise.all(roots.map(async ({ dir, re, tag }) => {
+            let files = [];
+            try { files = (await fs.readdir(dir)).filter((f) => re.test(f)); } catch { return []; }
+            return Promise.all(files.map(async (name) => {
+                const full = path.join(dir, name);
+                try {
+                    const [st, raw] = await Promise.all([fs.stat(full), fs.readFile(full, 'utf8')]);
+                    const data = JSON.parse(raw);
+                    return data?.httpPort && data?.csrfToken
+                        ? { address: `127.0.0.1:${data.httpPort}`, csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs, tag, isCliFile: /^cli_/i.test(name) }
+                        : null;
+                } catch {
+                    return null;
+                }
+            }));
+        }))).flat();
+        const valid = metas.filter((x) => x && x.alive).sort((a, b) => (appSource === 'cli' ? Number(Boolean(b.isCliFile)) - Number(Boolean(a.isCliFile)) : 0) || (b.mtime - a.mtime));
+        const own = appSource === 'cli' ? [] : valid.filter((x) => preferredPid > 0 && x.pid === preferredPid);
+        if (own.length > 0) lockedPid = preferredPid;
+        if (lockedPid && lockedPid === preferredPid) {
+            if (cacheOk && cachedEndpoint.pid === preferredPid) list.push(cachedEndpoint);
+            list.push(...own);
+        } else {
+            const others = valid.filter((x) => appSource === 'cli' || !preferredPid || x.pid !== preferredPid);
+            if (cacheOk && (!own.length || cachedEndpoint.pid === preferredPid)) list.push(cachedEndpoint);
+            list.push(...own, ...others);
+        }
+    } catch {
+        if (cacheOk && (!lockedPid || cachedEndpoint.pid === lockedPid)) list = [cachedEndpoint];
+    }
 
     const seen = new Set();
     return list.filter((ep) => {
@@ -186,9 +218,21 @@ function toWindow(bucket, now) {
     };
 }
 
-export async function fetchLiveGeminiQuota() {
+export async function mergeRunningAgents(endpoints, signal) {
+    const lists = await Promise.all(endpoints.slice(0, 4).map((ep) => fetchRunningAgents(ep, signal)));
+    const byId = new Map();
+    for (const ag of lists.flat()) {
+        const prev = byId.get(ag.id);
+        if (!prev || (ag.stepIdx ?? -1) > (prev.stepIdx ?? -1) || (!prev.prompt && ag.prompt)) {
+            byId.set(ag.id, ag);
+        }
+    }
+    return [...byId.values()];
+}
+
+export async function fetchLiveGeminiQuota(preferredPid = process.ppid, appSource = null, { forceRefresh = true } = {}) {
     const now = Date.now();
-    const endpoints = await discoverEndpoints();
+    const endpoints = await discoverEndpoints(preferredPid, appSource);
     if (!endpoints.length) {
         const err = new Error('Antigravity process not found.');
         err.code = 'NO_PROCESS';
@@ -206,19 +250,19 @@ export async function fetchLiveGeminiQuota() {
             const hdr = { 'Content-Type': 'application/json', 'x-codeium-csrf-token': ep.csrfToken };
             const [res, statusData, agents] = await Promise.all([
                 fetch(`http://${ep.address}/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary`, {
-                    method: 'POST', headers: hdr, body: '{"forceRefresh":true}', signal: ctrl.signal,
+                    method: 'POST', headers: hdr, body: JSON.stringify({ forceRefresh }), signal: ctrl.signal,
                 }),
                 fetch(`http://${ep.address}/exa.language_server_pb.LanguageServerService/GetUserStatus`, {
                     method: 'POST', headers: hdr,
                     body: '{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en"}}',
                     signal: ctrl.signal,
                 }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-                fetchRunningAgents(ep, ctrl.signal),
+                appSource === 'cli' ? mergeRunningAgents(endpoints, ctrl.signal) : fetchRunningAgents(ep, ctrl.signal),
             ]);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             summary = await res.json();
             accountKey = hashAccount(statusData?.userStatus?.email);
-            runningAgents = agents;
+            runningAgents = Array.isArray(agents) ? agents : [];
             cachedEndpoint = ep;
             break;
         } catch (err) {
@@ -249,9 +293,10 @@ export async function fetchLiveGeminiQuota() {
         }
     }
 
+    const lsPid = (appSource === 'cli' ? endpoints.find((x) => x.isCliFile && x.pid)?.pid : null) || cachedEndpoint?.pid || null;
     return {
         connected: true,
-        lsPid: cachedEndpoint?.pid || null,
+        lsPid,
         accountKey,
         runningAgents,
         requiresPro: !(weekly?.available && fiveHour?.available),

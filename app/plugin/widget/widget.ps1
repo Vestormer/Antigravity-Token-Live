@@ -6,8 +6,8 @@ $mutex = New-Object System.Threading.Mutex($true, "Global\VestormerGeminiLiveMut
 if (-not $createdNew) { exit 0 }
 
 $ErrorActionPreference = 'SilentlyContinue'
-$daemonDir = Join-Path $env:USERPROFILE ".gemini\antigravity\daemon"
-$stateFile = Join-Path $env:USERPROFILE ".gemini\antigravity\vestormer-state.json"
+$agyRoot = Join-Path $env:USERPROFILE ".gemini"
+$stateFile = Join-Path $agyRoot "antigravity\vestormer-state.json"
 
 $EXP_W = 428.0; $COL_W = 100.0; $TRACK_W = 400.0; $EXP_H = 36.0; $COL_H = 17.0
 $VALID_LANG = @('en', 'vi')
@@ -16,28 +16,37 @@ $I18N_STATUS = @{
     vi = @{ wt = '📅 Tuần'; ft = '⏱️ 5 Giờ'; na = 'Chưa nhận được dữ liệu'; dep = 'Cạn'; crit = 'Sắp cạn'; warn = 'Thấp'; med = 'Trung bình'; high = 'Cao'; ref = 'Đang làm mới...'; tip = 'Thu gọn / Mở rộng'; u = @(' ngày',' giờ',' phút',' giây'); noProc = 'Không tìm thấy tiến trình Antigravity đang chạy.'; connErr = 'Mất kết nối cục bộ:' }
 }
 
+$script:lastGoodState = $null
 function Read-State {
     $s = @{ left = [double]::NaN; top = 14.0; enabled = $true; blocked = $false; collapsed = $false; pollIntervalSec = 5; bgOpacity = 100; lang = 'en'; refreshNonce = 0; historyFile = $null }
     if (Test-Path $stateFile) {
-        try {
-            $raw = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
-            if ($null -ne $raw.left) { $s.left = [double]$raw.left }
-            if ($null -ne $raw.top) { $s.top = [double]$raw.top }
-            if ($null -ne $raw.enabled) { $s.enabled = [bool]$raw.enabled }
-            if ($null -ne $raw.blocked) { $s.blocked = [bool]$raw.blocked }
-            if ($null -ne $raw.collapsed) { $s.collapsed = [bool]$raw.collapsed }
-            if ($null -ne $raw.pollIntervalSec -and [int]$raw.pollIntervalSec -ge 1) { $s.pollIntervalSec = [int]$raw.pollIntervalSec }
-            if ($raw.bgMode -eq 'transparent') { $s.bgOpacity = 0 }
-            elseif ($null -ne $raw.bgOpacity) { $s.bgOpacity = [Math]::Max(0, [Math]::Min(100, [int]$raw.bgOpacity)) }
-            if ($raw.lang -and $VALID_LANG -contains "$($raw.lang)") { $s.lang = "$($raw.lang)" }
-            if ($null -ne $raw.refreshNonce) { $s.refreshNonce = [long]$raw.refreshNonce }
-            if ($raw.historyFile) { $s.historyFile = "$($raw.historyFile)" }
-        } catch {}
+        for ($i = 0; $i -lt 3; $i++) {
+            try {
+                $raw = Get-Content $stateFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                if ($null -ne $raw.left) { $s.left = [double]$raw.left }
+                if ($null -ne $raw.top) { $s.top = [double]$raw.top }
+                if ($null -ne $raw.enabled) { $s.enabled = [bool]$raw.enabled }
+                if ($null -ne $raw.blocked) { $s.blocked = [bool]$raw.blocked }
+                if ($null -ne $raw.collapsed) { $s.collapsed = [bool]$raw.collapsed }
+                if ($null -ne $raw.pollIntervalSec -and [int]$raw.pollIntervalSec -ge 1) { $s.pollIntervalSec = [int]$raw.pollIntervalSec }
+                if ($raw.bgMode -eq 'transparent') { $s.bgOpacity = 0 }
+                elseif ($null -ne $raw.bgOpacity) { $s.bgOpacity = [Math]::Max(0, [Math]::Min(100, [int]$raw.bgOpacity)) }
+                if ($raw.lang -and $VALID_LANG -contains "$($raw.lang)") { $s.lang = "$($raw.lang)" }
+                if ($null -ne $raw.refreshNonce) { $s.refreshNonce = [long]$raw.refreshNonce }
+                if ($raw.historyFile) { $s.historyFile = "$($raw.historyFile)" }
+                $script:lastGoodState = $s.Clone()
+                return $s
+            } catch {
+                if ($i -lt 2) { Start-Sleep -Milliseconds 25 }
+            }
+        }
+        if ($null -ne $script:lastGoodState) { return $script:lastGoodState.Clone() }
     }
     return $s
 }
 
 function Save-State($win, [bool]$collapsed, [object]$blockedOverride = $null) {
+    $tmp = "$stateFile.$PID.tmp"
     try {
         $dir = Split-Path $stateFile -Parent
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -49,8 +58,17 @@ function Save-State($win, [bool]$collapsed, [object]$blockedOverride = $null) {
             pollIntervalSec = [int]$cur.pollIntervalSec; bgOpacity = [int]$cur.bgOpacity; lang = $cur.lang
             refreshNonce = [long]$cur.refreshNonce; historyFile = $cur.historyFile
         }
-        [System.IO.File]::WriteAllText($stateFile, ($obj | ConvertTo-Json -Compress), (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText($tmp, ($obj | ConvertTo-Json -Compress), (New-Object System.Text.UTF8Encoding($false)))
+        for ($i = 0; $i -lt 3; $i++) {
+            try {
+                Move-Item -LiteralPath $tmp -Destination $stateFile -Force -ErrorAction Stop
+                break
+            } catch {
+                if ($i -lt 2) { Start-Sleep -Milliseconds 25 }
+            }
+        }
     } catch {}
+    if (Test-Path $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
 }
 
 $xaml = @"
@@ -201,10 +219,11 @@ function Anim($target, $prop, [double]$to, [int]$ms = 220) {
 
 function Set-Collapse([bool]$collapse, [bool]$animate) {
     $script:isCollapsed = $collapse
-    $wa = [System.Windows.SystemParameters]::WorkArea
+    $vLeft = [System.Windows.SystemParameters]::VirtualScreenLeft
+    $vRight = $vLeft + [System.Windows.SystemParameters]::VirtualScreenWidth
     $curW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } else { $window.Width }
     $targetW = if ($collapse) { $COL_W } else { $EXP_W }
-    $targetLeft = [Math]::Max($wa.Left, [Math]::Min($wa.Right - $targetW, $window.Left + ($curW - $targetW) / 2.0))
+    $targetLeft = [Math]::Max($vLeft, [Math]::Min($vRight - $targetW, $window.Left + ($curW - $targetW) / 2.0))
     $angle = if ($collapse) { 180.0 } else { 0.0 }
     $pairs = @(
         @($ui['WeeklyExpandedPanel'], $(if ($collapse) { 0.0 } else { $EXP_H }), $(if ($collapse) { 0.0 } else { 1.0 })),
@@ -232,9 +251,13 @@ function Set-Collapse([bool]$collapse, [bool]$animate) {
 
 Set-Collapse $script:isCollapsed $false
 $wa = [System.Windows.SystemParameters]::WorkArea
+$vLeft = [System.Windows.SystemParameters]::VirtualScreenLeft
+$vTop = [System.Windows.SystemParameters]::VirtualScreenTop
+$vRight = $vLeft + [System.Windows.SystemParameters]::VirtualScreenWidth
+$vBottom = $vTop + [System.Windows.SystemParameters]::VirtualScreenHeight
 $initW = if ($script:isCollapsed) { $COL_W } else { $EXP_W }
-$window.Left = if ([double]::IsNaN($state.left) -or $state.left -lt $wa.Left -or $state.left -gt ($wa.Right - 40)) { $wa.Right - $initW - 16 } else { $state.left }
-$window.Top = if ($state.top -lt $wa.Top -or $state.top -gt ($wa.Bottom - 40)) { $wa.Top + 14 } else { $state.top }
+$window.Left = if ([double]::IsNaN($state.left) -or $state.left -lt $vLeft -or $state.left -gt ($vRight - 40)) { $wa.Right - $initW - 16 } else { $state.left }
+$window.Top = if ($state.top -lt $vTop -or $state.top -gt ($vBottom - 40)) { $wa.Top + 14 } else { $state.top }
 
 $ui['ToggleCollapseBtn'].Add_PreviewMouseLeftButtonDown({ $_.Handled = $true; Set-Collapse (-not $script:isCollapsed) $true })
 $ui['ToggleCollapseBtn'].Add_MouseEnter({ Anim $ui['ToggleArrowPath'] ([System.Windows.UIElement]::OpacityProperty) 1.0 120 })
@@ -250,20 +273,43 @@ $ui['RootBorder'].Add_MouseLeftButtonDown({
 
 $syncHash = [hashtable]::Synchronized(@{ LatestPayload = $null; LastError = $null; Fetching = $false; FreeCount = 0 })
 $fetchScript = {
-    param($sync, $daemonDirPath)
+    param($sync, $agyRootPath)
     $sync.Fetching = $true
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $hubs = Get-ChildItem -Path $daemonDirPath -Filter "hub_*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 12
+        $toRow = {
+            param($w)
+            if ($w -and $w.available) {
+                [PSCustomObject]@{ Available = $true; Pct = [double]$w.remainingPercentage; ResetIso = "$($w.resetTimeIso)" }
+            }
+        }
+        $bridgePoll = $null
+        try { $bridgePoll = Invoke-RestMethod -Uri "http://127.0.0.1:4415/api/poll" -TimeoutSec 6 -ErrorAction Stop } catch {}
+        if ($null -ne $bridgePoll) {
+            if (-not $bridgePoll.connected) {
+                if ($bridgePoll.errorCode -eq "NO_PROCESS") { throw "ERR_NO_PROC" }
+                throw "ERR_CONN|$($bridgePoll.error)"
+            }
+            $weekly = & $toRow $bridgePoll.windows.weekly
+            $fiveHour = & $toRow $bridgePoll.windows.fiveHour
+            if ($weekly -and $fiveHour) { $sync.FreeCount = 0 } else { $sync.FreeCount++ }
+            $sync.LatestPayload = [PSCustomObject]@{ Weekly = $weekly; FiveHour = $fiveHour }
+            $sync.LastError = $null
+            return
+        }
+
         $alive = @{}; Get-Process -ErrorAction SilentlyContinue | ForEach-Object { $alive[$_.Id] = $true }
-        $ordered = @(); $fallback = @()
+        $hubs = @(
+            (Get-ChildItem -Path (Join-Path $agyRootPath "antigravity\daemon") -Filter "hub_*.json" -ErrorAction SilentlyContinue),
+            (Get-ChildItem -Path (Join-Path $agyRootPath "antigravity-cli\daemon") -Filter "cli_*.json" -ErrorAction SilentlyContinue)
+        ) | ForEach-Object { $_ } | Where-Object { $_ } | Sort-Object LastWriteTime -Descending | Select-Object -First 12
+        $candidates = @()
         foreach ($h in $hubs) {
             try {
                 $info = Get-Content $h.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-                if ($info.httpPort -and $info.csrfToken) { if ($info.pid -and $alive.ContainsKey([int]$info.pid)) { $ordered += $info } else { $fallback += $info } }
+                if ($info.httpPort -and $info.csrfToken -and $info.pid -and $alive.ContainsKey([int]$info.pid)) { $candidates += $info }
             } catch {}
         }
-        $candidates = $ordered + ($fallback | Select-Object -First 2)
         if ($candidates.Count -eq 0) { throw "ERR_NO_PROC" }
 
         $summary = $null; $lastErr = $null
@@ -304,7 +350,7 @@ function Start-Fetch {
     }
     if ($syncHash.Fetching -or $null -ne $script:activePs) { return }
     $ps = [powershell]::Create(); $ps.RunspacePool = $runspacePool
-    [void]$ps.AddScript($fetchScript).AddArgument($syncHash).AddArgument($daemonDir)
+    [void]$ps.AddScript($fetchScript).AddArgument($syncHash).AddArgument($agyRoot)
     $script:activePs = $ps; $script:activeHandle = $ps.BeginInvoke()
 }
 
@@ -358,11 +404,21 @@ $pollTimer = New-Object System.Windows.Threading.DispatcherTimer
 $pollTimer.Interval = [TimeSpan]::FromSeconds($script:currentPollSec)
 $pollTimer.Add_Tick({ Start-Fetch })
 
+function Test-HostRunning {
+    if (Get-Process -Name "Antigravity","Antigravity IDE","agy" -ErrorAction SilentlyContinue) { return $true }
+    try {
+        foreach ($ep in [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()) {
+            if ($ep.Port -eq 4411 -or $ep.Port -eq 4412) { return $true }
+        }
+    } catch {}
+    return $false
+}
+
 $script:missingCount = 0
 $uiTimer = New-Object System.Windows.Threading.DispatcherTimer
 $uiTimer.Interval = [TimeSpan]::FromSeconds(1)
 $uiTimer.Add_Tick({
-    if (-not (Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue)) {
+    if (-not (Test-HostRunning)) {
         if (++$script:missingCount -ge 2) { Save-State $window $script:isCollapsed; $window.Close(); return }
     } else { $script:missingCount = 0 }
 

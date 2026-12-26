@@ -29,9 +29,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../node_modules/ajv/dist/compile/codegen/code.js
+// node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "../../node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -183,9 +183,9 @@ var require_code = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/codegen/scope.js
+// node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "../../node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -328,9 +328,9 @@ var require_scope = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/codegen/index.js
+// node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "../../node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1048,9 +1048,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/util.js
+// node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "../../node_modules/ajv/dist/compile/util.js"(exports) {
+  "node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1215,9 +1215,9 @@ var require_util = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/names.js
+// node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "../../node_modules/ajv/dist/compile/names.js"(exports) {
+  "node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1254,9 +1254,9 @@ var require_names = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/errors.js
+// node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "../../node_modules/ajv/dist/compile/errors.js"(exports) {
+  "node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1376,9 +1376,9 @@ var require_errors = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/boolSchema.js
+// node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1427,9 +1427,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/rules.js
+// node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "../../node_modules/ajv/dist/compile/rules.js"(exports) {
+  "node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1458,9 +1458,9 @@ var require_rules = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/applicability.js
+// node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1481,9 +1481,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/dataType.js
+// node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1665,9 +1665,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/defaults.js
+// node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1702,9 +1702,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/code.js
+// node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1835,9 +1835,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/keyword.js
+// node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -1953,9 +1953,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/subschema.js
+// node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2036,9 +2036,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// ../../node_modules/fast-deep-equal/index.js
+// node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "../../node_modules/fast-deep-equal/index.js"(exports, module) {
+  "node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2071,9 +2071,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// ../../node_modules/json-schema-traverse/index.js
+// node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "../../node_modules/json-schema-traverse/index.js"(exports, module) {
+  "node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema, opts, cb) {
       if (typeof opts == "function") {
@@ -2159,9 +2159,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/resolve.js
+// node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "../../node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2315,9 +2315,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/validate/index.js
+// node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "../../node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2823,9 +2823,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/runtime/validation_error.js
+// node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "../../node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2839,9 +2839,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/ref_error.js
+// node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "../../node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2856,9 +2856,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/compile/index.js
+// node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "../../node_modules/ajv/dist/compile/index.js"(exports) {
+  "node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -3080,9 +3080,9 @@ var require_compile = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/refs/data.json
+// node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "../../node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3099,9 +3099,9 @@ var require_data = __commonJS({
   }
 });
 
-// ../../node_modules/fast-uri/lib/utils.js
+// node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "../../node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3258,8 +3258,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path4) {
-      let input = path4;
+    function removeDotSegments(path5) {
+      let input = path5;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3333,11 +3333,11 @@ var require_utils = __commonJS({
       }
       return output.join("");
     }
-    function removeDotSegmentsRelative(path4) {
-      if (path4 === "" || path4[0] === "/") {
-        return removeDotSegments(path4);
+    function removeDotSegmentsRelative(path5) {
+      if (path5 === "" || path5[0] === "/") {
+        return removeDotSegments(path5);
       }
-      const segments = path4.split("/");
+      const segments = path5.split("/");
       const last = segments.length - 1;
       const output = [];
       let trailingDirectory = false;
@@ -3633,9 +3633,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../node_modules/fast-uri/lib/schemes.js
+// node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "../../node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3700,8 +3700,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path4 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path4 && path4 !== "/" ? path4 : void 0;
+        const path5 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path5 && path5 !== "/" ? path5 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3760,7 +3760,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -3773,7 +3773,7 @@ var require_schemes = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -3817,7 +3817,7 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
+        http: http2,
         https,
         ws,
         wss,
@@ -3844,9 +3844,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// ../../node_modules/fast-uri/index.js
+// node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "../../node_modules/fast-uri/index.js"(exports, module) {
+  "node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -4274,9 +4274,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/runtime/uri.js
+// node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "../../node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4285,9 +4285,9 @@ var require_uri = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/core.js
+// node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "../../node_modules/ajv/dist/core.js"(exports) {
+  "node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -4896,9 +4896,9 @@ var require_core = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/core/id.js
+// node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -4911,9 +4911,9 @@ var require_id = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/core/ref.js
+// node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -5033,9 +5033,9 @@ var require_ref = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/core/index.js
+// node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5054,9 +5054,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5086,9 +5086,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5114,9 +5114,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/runtime/ucs2length.js
+// node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "../../node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str) {
@@ -5140,9 +5140,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5172,9 +5172,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/pattern.js
+// node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5209,9 +5209,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5238,9 +5238,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/required.js
+// node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5320,9 +5320,9 @@ var require_required = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5349,9 +5349,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/runtime/equal.js
+// node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "../../node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5360,9 +5360,9 @@ var require_equal = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5427,9 +5427,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/const.js
+// node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5456,9 +5456,9 @@ var require_const = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/enum.js
+// node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5505,9 +5505,9 @@ var require_enum = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/validation/index.js
+// node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5543,9 +5543,9 @@ var require_validation = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5596,9 +5596,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/items.js
+// node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5653,9 +5653,9 @@ var require_items = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5670,9 +5670,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5705,9 +5705,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/contains.js
+// node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5799,9 +5799,9 @@ var require_contains = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -5893,9 +5893,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5936,9 +5936,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6042,9 +6042,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/properties.js
+// node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6100,9 +6100,9 @@ var require_properties = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6174,9 +6174,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/not.js
+// node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6205,9 +6205,9 @@ var require_not = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6222,9 +6222,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6280,9 +6280,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6307,9 +6307,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/if.js
+// node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6376,9 +6376,9 @@ var require_if = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6394,9 +6394,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/applicator/index.js
+// node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6442,9 +6442,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/format/format.js
+// node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6532,9 +6532,9 @@ var require_format = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/format/index.js
+// node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6543,9 +6543,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/metadata.js
+// node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6566,9 +6566,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/draft7.js
+// node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6588,9 +6588,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/discriminator/types.js
+// node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6602,9 +6602,9 @@ var require_types = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/vocabularies/discriminator/index.js
+// node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "../../node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6707,9 +6707,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/refs/json-schema-draft-07.json
+// node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "../../node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6864,9 +6864,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// ../../node_modules/ajv/dist/ajv.js
+// node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "../../node_modules/ajv/dist/ajv.js"(exports, module) {
+  "node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -6934,9 +6934,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// ../../node_modules/ajv-formats/dist/formats.js
+// node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "../../node_modules/ajv-formats/dist/formats.js"(exports) {
+  "node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7137,9 +7137,9 @@ var require_formats = __commonJS({
   }
 });
 
-// ../../node_modules/ajv-formats/dist/limit.js
+// node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "../../node_modules/ajv-formats/dist/limit.js"(exports) {
+  "node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7209,9 +7209,9 @@ var require_limit = __commonJS({
   }
 });
 
-// ../../node_modules/ajv-formats/dist/index.js
+// node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "../../node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7238,12 +7238,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs4, exportName) {
+    function addFormats(ajv, list, fs5, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs4[f]);
+        ajv.addFormat(f, fs5[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -7252,13 +7252,13 @@ var require_dist = __commonJS({
 });
 
 // src/server.mjs
-import fs3 from "fs";
-import os3 from "os";
-import path3 from "path";
-import { spawn } from "child_process";
+import fs4 from "fs";
+import os4 from "os";
+import path4 from "path";
+import { execFileSync, spawn } from "child_process";
 import { fileURLToPath } from "url";
 
-// ../../node_modules/zod/v4/core/util.js
+// node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -7495,10 +7495,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path4) {
-  if (!path4)
+function getElementAtPath(obj, path5) {
+  if (!path5)
     return obj;
-  return path4.reduce((acc, key) => acc?.[key], obj);
+  return path5.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -7838,11 +7838,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path4, issues) {
+function prefixIssues(path5, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path4);
+    iss.path.unshift(path5);
     return iss;
   });
 }
@@ -8114,7 +8114,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// ../../node_modules/zod/v4/core/core.js
+// node_modules/zod/v4/core/core.js
 var _a;
 var _zodDesc = { value: void 0, enumerable: false };
 var _E = "captureStackTrace" in Error ? Error : null;
@@ -8232,7 +8232,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../node_modules/zod/v4/core/errors.js
+// node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -8300,16 +8300,16 @@ function flattenError(error2, mapper = (issue2) => issue2.message) {
 }
 function formatError(error2, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error3, path4 = []) => {
+  const processError = (error3, path5 = []) => {
     for (const issue2 of error3.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path4, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path5, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path4, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path5, ...issue2.path]);
       } else {
-        const fullpath = [...path4, ...issue2.path];
+        const fullpath = [...path5, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -8347,7 +8347,7 @@ function formatError(error2, mapper = (issue2) => issue2.message) {
   return fieldErrors;
 }
 
-// ../../node_modules/zod/v4/core/parse.js
+// node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -8496,7 +8496,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
   return _safeParseAsync(_Err)(schema, value, _ctx);
 };
 
-// ../../node_modules/zod/v4/core/regexes.js
+// node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][0-9a-z]{6,}$/;
 var cuid2 = /^[0-9a-z]+$/;
 var ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
@@ -8555,7 +8555,7 @@ var _null = /^null$/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
 
-// ../../node_modules/zod/v4/core/checks.js
+// node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -8875,7 +8875,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../node_modules/zod/v4/core/doc.js
+// node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -8916,14 +8916,14 @@ ${content.join("\n")}
   }
 };
 
-// ../../node_modules/zod/v4/core/versions.js
+// node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// ../../node_modules/zod/v4/core/schemas.js
+// node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -10590,7 +10590,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// ../../node_modules/zod/v4/core/memoizer.js
+// node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -10864,7 +10864,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// ../../node_modules/zod/v4/locales/en.js
+// node_modules/zod/v4/locales/en.js
 var error = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -10989,7 +10989,7 @@ function en_default() {
   };
 }
 
-// ../../node_modules/zod/v4/core/registries.js
+// node_modules/zod/v4/core/registries.js
 var _a2;
 var $ZodRegistry = class {
   constructor() {
@@ -11037,7 +11037,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// ../../node_modules/zod/v4/core/api.js
+// node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -11564,7 +11564,7 @@ function _check(fn, params) {
   return ch;
 }
 
-// ../../node_modules/zod/v4/core/to-json-schema.js
+// node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -12094,7 +12094,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// ../../node_modules/zod/v4/core/json-schema-processors.js
+// node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -12632,7 +12632,7 @@ var optionalProcessor = (schema, ctx, _json, params) => {
   seen.ref = def.innerType;
 };
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -12695,7 +12695,7 @@ function getLiteralValue(schema) {
   return void 0;
 }
 
-// ../../node_modules/zod/v4/classic/errors.js
+// node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -12740,7 +12740,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// ../../node_modules/zod/v4/classic/parse.js
+// node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse3 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -12754,7 +12754,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../node_modules/zod/v4/classic/schemas.js
+// node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -13698,7 +13698,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// ../../node_modules/zod/v4/classic/iso.js
+// node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -13723,7 +13723,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -15242,15 +15242,15 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var ALPHA_NUMERIC = new Set("ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvxyz0123456789");
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function getMethodLiteral(schema) {
   const shape = getObjectShape(schema);
   const methodSchema = shape?.method;
@@ -15271,7 +15271,7 @@ function parseWithCompat(schema, data) {
   return result.data;
 }
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -16248,7 +16248,7 @@ function mergeCapabilities(base, additional) {
   return result;
 }
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -16316,7 +16316,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -16529,7 +16529,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -16564,7 +16564,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -16935,10 +16935,10 @@ var Server = class extends Protocol {
   }
 };
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -16975,7 +16975,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// ../../node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -17048,6 +17048,7 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 var cachedEndpoint = null;
+var lockedPid = null;
 var promptCache = /* @__PURE__ */ new Map();
 var CHUNK_BYTES = 65536;
 var MAX_BACK_BYTES = 524288;
@@ -17076,7 +17077,18 @@ function parseUserInputFromTail(tail) {
   return null;
 }
 async function readLatestPrompt(convId, fallbackTitle) {
-  const tPath = path.join(os.homedir(), ".gemini", "antigravity", "brain", convId, ".system_generated", "logs", "transcript.jsonl");
+  const base = path.join(os.homedir(), ".gemini");
+  let tPath = null;
+  for (const dir of ["antigravity", "antigravity-cli", "antigravity-ide"]) {
+    const candidate = path.join(base, dir, "brain", convId, ".system_generated", "logs", "transcript.jsonl");
+    try {
+      await fs.access(candidate);
+      tPath = candidate;
+      break;
+    } catch {
+    }
+  }
+  if (!tPath) return { stepIdx: null, prompt: clipWords(fallbackTitle, 6) };
   try {
     const st = await fs.stat(tPath);
     const cached2 = promptCache.get(convId);
@@ -17149,24 +17161,50 @@ function isPidAlive(pid) {
     return err?.code === "EPERM";
   }
 }
-async function discoverEndpoints() {
-  const list = cachedEndpoint ? [cachedEndpoint] : [];
-  const daemonDir = path.join(os.homedir(), ".gemini", "antigravity", "daemon");
+var HUB_DAEMON_ROOT = { dir: path.join(os.homedir(), ".gemini", "antigravity", "daemon"), re: /^hub_.*\.json$/i, tag: "hub" };
+var CLI_DAEMON_ROOT = { dir: path.join(os.homedir(), ".gemini", "antigravity-cli", "daemon"), re: /^(cli_|hub_).*\.json$/i, tag: "cli" };
+function rootsForSource(appSource) {
+  if (appSource === "cli") return [CLI_DAEMON_ROOT];
+  if (appSource === "desktop" || appSource === "ide") return [HUB_DAEMON_ROOT];
+  return [HUB_DAEMON_ROOT, CLI_DAEMON_ROOT];
+}
+async function discoverEndpoints(preferredPid = process.ppid, appSource = null) {
+  const roots = rootsForSource(appSource);
+  const allowedTags = new Set(roots.map((r) => r.tag));
+  const cacheOk = cachedEndpoint && allowedTags.has(cachedEndpoint.tag) && isPidAlive(cachedEndpoint.pid);
+  let list = [];
   try {
-    const files = (await fs.readdir(daemonDir)).filter((f) => /^hub_.*\.json$/i.test(f));
-    const metas = await Promise.all(files.map(async (name) => {
-      const full = path.join(daemonDir, name);
+    const metas = (await Promise.all(roots.map(async ({ dir, re, tag }) => {
+      let files = [];
       try {
-        const [st, raw] = await Promise.all([fs.stat(full), fs.readFile(full, "utf8")]);
-        const data = JSON.parse(raw);
-        return data?.httpPort && data?.csrfToken ? { address: `127.0.0.1:${data.httpPort}`, csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs } : null;
+        files = (await fs.readdir(dir)).filter((f) => re.test(f));
       } catch {
-        return null;
+        return [];
       }
-    }));
-    const valid = metas.filter(Boolean).sort((a, b) => b.mtime - a.mtime);
-    list.push(...valid.filter((x) => x.alive), ...valid.filter((x) => !x.alive).slice(0, 2));
+      return Promise.all(files.map(async (name) => {
+        const full = path.join(dir, name);
+        try {
+          const [st, raw] = await Promise.all([fs.stat(full), fs.readFile(full, "utf8")]);
+          const data = JSON.parse(raw);
+          return data?.httpPort && data?.csrfToken ? { address: `127.0.0.1:${data.httpPort}`, csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs, tag, isCliFile: /^cli_/i.test(name) } : null;
+        } catch {
+          return null;
+        }
+      }));
+    }))).flat();
+    const valid = metas.filter((x) => x && x.alive).sort((a, b) => (appSource === "cli" ? Number(Boolean(b.isCliFile)) - Number(Boolean(a.isCliFile)) : 0) || b.mtime - a.mtime);
+    const own2 = appSource === "cli" ? [] : valid.filter((x) => preferredPid > 0 && x.pid === preferredPid);
+    if (own2.length > 0) lockedPid = preferredPid;
+    if (lockedPid && lockedPid === preferredPid) {
+      if (cacheOk && cachedEndpoint.pid === preferredPid) list.push(cachedEndpoint);
+      list.push(...own2);
+    } else {
+      const others = valid.filter((x) => appSource === "cli" || !preferredPid || x.pid !== preferredPid);
+      if (cacheOk && (!own2.length || cachedEndpoint.pid === preferredPid)) list.push(cachedEndpoint);
+      list.push(...own2, ...others);
+    }
   } catch {
+    if (cacheOk && (!lockedPid || cachedEndpoint.pid === lockedPid)) list = [cachedEndpoint];
   }
   const seen = /* @__PURE__ */ new Set();
   return list.filter((ep) => {
@@ -17215,9 +17253,20 @@ function toWindow(bucket, now) {
     timeUntilResetFormatted: validReset ? formatDuration(resetDate.getTime() - now) : "N/A"
   };
 }
-async function fetchLiveGeminiQuota() {
+async function mergeRunningAgents(endpoints, signal) {
+  const lists = await Promise.all(endpoints.slice(0, 4).map((ep) => fetchRunningAgents(ep, signal)));
+  const byId = /* @__PURE__ */ new Map();
+  for (const ag of lists.flat()) {
+    const prev = byId.get(ag.id);
+    if (!prev || (ag.stepIdx ?? -1) > (prev.stepIdx ?? -1) || !prev.prompt && ag.prompt) {
+      byId.set(ag.id, ag);
+    }
+  }
+  return [...byId.values()];
+}
+async function fetchLiveGeminiQuota(preferredPid = process.ppid, appSource = null, { forceRefresh = true } = {}) {
   const now = Date.now();
-  const endpoints = await discoverEndpoints();
+  const endpoints = await discoverEndpoints(preferredPid, appSource);
   if (!endpoints.length) {
     const err = new Error("Antigravity process not found.");
     err.code = "NO_PROCESS";
@@ -17236,7 +17285,7 @@ async function fetchLiveGeminiQuota() {
         fetch(`http://${ep.address}/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary`, {
           method: "POST",
           headers: hdr,
-          body: '{"forceRefresh":true}',
+          body: JSON.stringify({ forceRefresh }),
           signal: ctrl.signal
         }),
         fetch(`http://${ep.address}/exa.language_server_pb.LanguageServerService/GetUserStatus`, {
@@ -17245,12 +17294,12 @@ async function fetchLiveGeminiQuota() {
           body: '{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en"}}',
           signal: ctrl.signal
         }).then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetchRunningAgents(ep, ctrl.signal)
+        appSource === "cli" ? mergeRunningAgents(endpoints, ctrl.signal) : fetchRunningAgents(ep, ctrl.signal)
       ]);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       summary = await res.json();
       accountKey = hashAccount(statusData?.userStatus?.email);
-      runningAgents = agents;
+      runningAgents = Array.isArray(agents) ? agents : [];
       cachedEndpoint = ep;
       break;
     } catch (err) {
@@ -17278,9 +17327,10 @@ async function fetchLiveGeminiQuota() {
       if ((id.includes("5h") || b?.window === "5h") && !fiveHour) fiveHour = toWindow(b, now);
     }
   }
+  const lsPid = (appSource === "cli" ? endpoints.find((x) => x.isCliFile && x.pid)?.pid : null) || cachedEndpoint?.pid || null;
   return {
     connected: true,
-    lsPid: cachedEndpoint?.pid || null,
+    lsPid,
     accountKey,
     runningAgents,
     requiresPro: !(weekly?.available && fiveHour?.available),
@@ -17298,22 +17348,71 @@ import os2 from "os";
 import path2 from "path";
 var STATE_FILE = path2.join(os2.homedir(), ".gemini", "antigravity", "vestormer-state.json");
 var FALLBACK_HISTORY = path2.join(os2.homedir(), ".gemini", "antigravity", "History.json");
-var MAX_ENTRIES = 100;
-var MAX_RUNS = 100;
 var SETTLE_MS = 6e3;
+var MAX_SESSIONS = 100;
+var sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 var trackers = /* @__PURE__ */ new Map();
+var lastGoodStore = null;
 var keyOf = (k) => typeof k === "string" && k.trim() ? k.trim() : "default";
-function getTracker(key) {
-  let tr = trackers.get(key);
+function isPidAlive2(pid) {
+  if (typeof pid !== "number" || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === "EPERM";
+  }
+}
+function withHistoryLock(filePath, fn) {
+  const lockPath = `${filePath}.lock`;
+  try {
+    fs2.mkdirSync(path2.dirname(filePath), { recursive: true });
+  } catch {
+  }
+  let fd = null;
+  for (let i = 0; i < 25; i++) {
+    try {
+      fd = fs2.openSync(lockPath, "wx");
+      break;
+    } catch (err) {
+      if (err?.code === "EEXIST") {
+        try {
+          if (Date.now() - fs2.statSync(lockPath).mtimeMs > 5e3) fs2.unlinkSync(lockPath);
+        } catch {
+        }
+        if (i < 24) sleepSync(20);
+      } else {
+        break;
+      }
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    if (fd !== null) {
+      try {
+        fs2.closeSync(fd);
+      } catch {
+      }
+      try {
+        fs2.unlinkSync(lockPath);
+      } catch {
+      }
+    }
+  }
+}
+function getTracker(key, source = "desktop") {
+  const tk = `${key}|${source}`;
+  let tr = trackers.get(tk);
   if (!tr) {
     tr = { idleSinceMs: null, idleEndAt: null, prevPct: null, activeAgents: /* @__PURE__ */ new Map(), seenPrompts: /* @__PURE__ */ new Set() };
-    trackers.set(key, tr);
+    trackers.set(tk, tr);
   }
   return tr;
 }
-function hasPendingRun(accountKey) {
+function hasPendingRun(accountKey, source = "desktop") {
   if (!accountKey) return false;
-  const tr = trackers.get(keyOf(accountKey));
+  const tr = trackers.get(`${keyOf(accountKey)}|${source}`);
   return Boolean(tr && (tr.activeAgents.size > 0 || tr.idleSinceMs != null));
 }
 function resolveHistoryFilePath() {
@@ -17340,36 +17439,77 @@ function ensureHistoryFile() {
   return filePath;
 }
 function saveStore(filePath, store) {
-  try {
-    fs2.mkdirSync(path2.dirname(filePath), { recursive: true });
-    fs2.writeFileSync(filePath, JSON.stringify(store, null, 2), "utf8");
-  } catch {
-  }
-}
-function readStore(filePath, migrateKey = null) {
-  try {
-    const raw = JSON.parse(fs2.readFileSync(filePath, "utf8"));
-    if (Array.isArray(raw)) {
-      if (!migrateKey) return { __legacy: raw };
-      const migrated = raw.length ? { [migrateKey]: raw.slice(0, MAX_ENTRIES) } : {};
-      saveStore(filePath, migrated);
-      return migrated;
+  const tmp = `${filePath}.${process.pid}.tmp`;
+  for (let i = 0; i < 3; i++) {
+    try {
+      fs2.mkdirSync(path2.dirname(filePath), { recursive: true });
+      fs2.writeFileSync(tmp, JSON.stringify(store, null, 2), "utf8");
+      fs2.renameSync(tmp, filePath);
+      return;
+    } catch {
+      try {
+        if (fs2.existsSync(tmp)) fs2.unlinkSync(tmp);
+      } catch {
+      }
+      if (i < 2) sleepSync(25);
     }
-    return raw && typeof raw === "object" ? raw : {};
-  } catch {
-    return {};
   }
 }
-function getHistoryList(accountKey) {
+function readStore(filePath, migrateKey = null, strict = false) {
+  if (!fs2.existsSync(filePath)) return {};
+  for (let i = 0; i < 3; i++) {
+    try {
+      const raw = JSON.parse(fs2.readFileSync(filePath, "utf8"));
+      if (Array.isArray(raw)) {
+        if (!migrateKey) {
+          const legacy = { __legacy: raw };
+          lastGoodStore = legacy;
+          return legacy;
+        }
+        const migrated = raw.length ? { [migrateKey]: raw } : {};
+        saveStore(filePath, migrated);
+        lastGoodStore = migrated;
+        return migrated;
+      }
+      const obj = raw && typeof raw === "object" ? raw : {};
+      lastGoodStore = obj;
+      return obj;
+    } catch {
+      if (i < 2) sleepSync(25);
+    }
+  }
+  return strict ? null : lastGoodStore || {};
+}
+function getHistoryList(accountKey, opts = {}) {
   const filePath = ensureHistoryFile();
   const key = typeof accountKey === "string" && accountKey.trim() ? accountKey.trim() : null;
   const store = readStore(filePath, key);
-  if (!key && Array.isArray(store.__legacy)) return store.__legacy;
-  return Array.isArray(store[keyOf(key)]) ? store[keyOf(key)] : [];
+  if (!key && Array.isArray(store.__legacy) && (store.__legacy.length > 0 || !opts?.fallbackLatest)) {
+    return store.__legacy;
+  }
+  const direct = store[keyOf(key)];
+  if (Array.isArray(direct) && direct.length > 0) return direct;
+  if (!opts?.fallbackLatest) return Array.isArray(direct) ? direct : [];
+  let best = [];
+  let bestTs = -1;
+  for (const arr of Object.values(store)) {
+    if (!Array.isArray(arr) || arr.length === 0) continue;
+    const raw = arr[0]?.endAt || arr[0]?.startAt;
+    const ts = typeof raw === "number" ? raw : Date.parse(raw || "") || 0;
+    if (ts > bestTs) {
+      bestTs = ts;
+      best = arr;
+    }
+  }
+  return best;
 }
 function calcUsed(startPct, endPct) {
   if (typeof startPct !== "number" || typeof endPct !== "number") return 0;
   return endPct > startPct + 15 ? 0 : Number(Math.max(0, startPct - endPct).toFixed(2));
+}
+function sumRunsUsed(s) {
+  if (!Array.isArray(s?.runs)) return 0;
+  return Number(s.runs.reduce((acc, r) => acc + Math.max(0, Number(r?.usedWeekly) || 0), 0).toFixed(2));
 }
 function appendPrompts(run, agents, tr) {
   if (!Array.isArray(run.prompts)) run.prompts = [];
@@ -17388,23 +17528,33 @@ function appendPrompts(run, agents, tr) {
   return added;
 }
 function closeOpenRun(head, tr, endAt, endPct) {
-  const run = head?.runs?.[0];
-  if (!run || run.status !== "consuming") return false;
-  run.status = "stopped";
-  if (endAt) run.endAt = endAt;
-  if (typeof endPct === "number" && Number.isFinite(endPct)) {
-    run.endWeekly = endPct;
-    if (endPct > run.startWeekly) run.startWeekly = endPct;
-    run.usedWeekly = calcUsed(run.startWeekly, endPct);
+  if (!Array.isArray(head?.runs)) return false;
+  let closed = false;
+  const hasPct = typeof endPct === "number" && Number.isFinite(endPct);
+  for (const run of head.runs) {
+    if (run?.status !== "consuming") continue;
+    run.status = "stopped";
+    if (endAt) run.endAt = endAt;
+    if (hasPct) {
+      run.endWeekly = endPct;
+      if (endPct > run.startWeekly) run.startWeekly = endPct;
+      run.usedWeekly = calcUsed(run.startWeekly, endPct);
+    }
+    closed = true;
   }
+  if (!closed) return false;
   tr.idleSinceMs = null;
   tr.idleEndAt = null;
   tr.activeAgents.clear();
   tr.seenPrompts.clear();
   return true;
 }
-function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
-  const tr = getTracker(key);
+function syncRuns(head, tk, weeklyPct, timeStr, runningAgents, fresherPct = null) {
+  let tr = trackers.get(tk);
+  if (!tr) {
+    const sep = String(tk).lastIndexOf("|");
+    tr = sep > 0 ? getTracker(tk.slice(0, sep), tk.slice(sep + 1)) : getTracker(tk);
+  }
   const nowMs = Date.now();
   const agents = Array.isArray(runningAgents) ? runningAgents : [];
   let dirty = false;
@@ -17422,7 +17572,10 @@ function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
     }
     const currentOpen = head.runs?.[0]?.status === "consuming" ? head.runs[0] : null;
     if (!currentOpen) {
-      const startWeekly = tr.prevPct ?? weeklyPct;
+      let startWeekly = tr.prevPct ?? weeklyPct;
+      if (typeof fresherPct === "number" && fresherPct < startWeekly && startWeekly - fresherPct <= 15) {
+        startWeekly = fresherPct;
+      }
       const newRun = {
         startAt: timeStr,
         endAt: timeStr,
@@ -17440,7 +17593,6 @@ function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
       for (const ag of agents) tr.activeAgents.set(ag.id, ag.stepIdx ?? null);
       if (!Array.isArray(head.runs)) head.runs = [];
       head.runs.unshift(newRun);
-      if (head.runs.length > MAX_RUNS) head.runs.length = MAX_RUNS;
       dirty = true;
     } else {
       tr.idleSinceMs = null;
@@ -17479,96 +17631,450 @@ function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
   tr.prevPct = weeklyPct;
   return dirty;
 }
-function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr, runningAgents = []) {
+function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr, runningAgents = [], source = "desktop") {
   const filePath = ensureHistoryFile();
   const key = keyOf(accountKey);
-  const store = readStore(filePath, key);
-  const list = Array.isArray(store[key]) ? store[key] : [];
-  if (typeof weeklyPct !== "number" || !Number.isFinite(weeklyPct)) return list;
-  const tr = getTracker(key);
-  const hadUsage = list.some((s) => (s.startWeekly ?? 100) < 99.5 || (s.endWeekly ?? 100) < 99.5);
-  if (weeklyPct >= 100 && (list.length > 1 || hadUsage)) {
-    tr.idleSinceMs = null;
-    tr.idleEndAt = null;
-    tr.activeAgents.clear();
-    tr.seenPrompts.clear();
-    tr.prevPct = 100;
-    store[key] = [{
+  const tk = `${key}|${source}`;
+  return withHistoryLock(filePath, () => {
+    const store = readStore(filePath, key, true);
+    if (store === null) return Array.isArray(lastGoodStore?.[key]) ? lastGoodStore[key] : [];
+    const list = Array.isArray(store[key]) ? store[key] : [];
+    if (typeof weeklyPct !== "number" || !Number.isFinite(weeklyPct)) return list;
+    const tr = getTracker(key, source);
+    const hadUsage = list.some((s) => (s.startWeekly ?? 100) < 99.5 || (s.endWeekly ?? 100) < 99.5);
+    if (weeklyPct >= 100 && (list.length > 1 || hadUsage)) {
+      tr.idleSinceMs = null;
+      tr.idleEndAt = null;
+      tr.activeAgents.clear();
+      tr.seenPrompts.clear();
+      tr.prevPct = 100;
+      store[key] = [{
+        lsPid: lsPid ?? null,
+        source,
+        startAt: timeStr,
+        endAt: timeStr,
+        startWeekly: 100,
+        endWeekly: 100,
+        usedWeekly: 0,
+        active: true
+      }];
+      saveStore(filePath, store);
+      return store[key];
+    }
+    let dirty = false;
+    for (const s of list) {
+      if (!s.active || (s.source || "desktop") === source) continue;
+      if (s.lsPid != null && !isPidAlive2(s.lsPid)) {
+        if (Array.isArray(s.runs)) {
+          const hasPct = typeof s.endWeekly === "number" && Number.isFinite(s.endWeekly);
+          for (const r of s.runs) {
+            if (r?.status !== "consuming") continue;
+            r.status = "stopped";
+            r.endAt = s.endAt || timeStr;
+            if (hasPct) {
+              r.endWeekly = s.endWeekly;
+              if (s.endWeekly > r.startWeekly) r.startWeekly = s.endWeekly;
+              r.usedWeekly = calcUsed(r.startWeekly, s.endWeekly);
+            }
+          }
+        }
+        s.usedWeekly = sumRunsUsed(s);
+        s.active = false;
+        dirty = true;
+      }
+    }
+    let head = null;
+    if (source === "cli") {
+      const cliActive = list.filter((s) => s.active && (s.source || "desktop") === "cli");
+      if (cliActive.length > 0) {
+        head = cliActive.find((s) => Array.isArray(s.runs) && s.runs.length > 0 && (lsPid == null || s.lsPid === lsPid)) || cliActive.find((s) => lsPid != null && s.lsPid === lsPid) || cliActive.find((s) => Array.isArray(s.runs) && s.runs.length > 0) || cliActive.find((s) => s.lsPid != null && isPidAlive2(s.lsPid)) || cliActive[0];
+        for (let i = list.length - 1; i >= 0; i--) {
+          const s = list[i];
+          if (s === head || !s.active || (s.source || "desktop") !== "cli") continue;
+          const noUsage = !s.runs?.length && !(s.usedWeekly > 0) && Math.abs((s.endWeekly ?? 0) - (s.startWeekly ?? 0)) < 0.01;
+          if (noUsage) {
+            list.splice(i, 1);
+          } else {
+            closeOpenRun(s, tr, s.endAt || timeStr, s.endWeekly);
+            s.active = false;
+            s.usedWeekly = sumRunsUsed(s);
+          }
+          dirty = true;
+        }
+      }
+    } else {
+      head = list.find((s) => s.active && (s.source || "desktop") === source && (lsPid == null || s.lsPid == null || s.lsPid === lsPid)) || null;
+    }
+    if (head) {
+      if (head.source !== source) {
+        head.source = source;
+        dirty = true;
+      }
+      if (lsPid != null && (head.lsPid == null || source === "cli" && head.lsPid !== lsPid)) {
+        head.lsPid = lsPid;
+        dirty = true;
+      }
+      const prevEndAt = head.endAt || "";
+      if (head.endWeekly !== weeklyPct || !head.endAt) {
+        head.endWeekly = weeklyPct;
+        head.endAt = timeStr;
+        delete head.reset;
+        dirty = true;
+      }
+      let fresherPct = null;
+      for (const s of list) {
+        if (s !== head && s.active && s.endAt && s.endAt > prevEndAt && typeof s.endWeekly === "number") {
+          if (fresherPct === null || s.endWeekly < fresherPct) fresherPct = s.endWeekly;
+        }
+      }
+      if (syncRuns(head, tk, weeklyPct, timeStr, runningAgents, fresherPct)) dirty = true;
+      const nextUsed = sumRunsUsed(head);
+      if (head.usedWeekly !== nextUsed) {
+        head.usedWeekly = nextUsed;
+        dirty = true;
+      }
+      store[key] = list;
+      if (dirty) saveStore(filePath, store);
+      return store[key];
+    }
+    for (const s of list) {
+      if (s.active && (s.source || "desktop") === source && (s.lsPid == null || !isPidAlive2(s.lsPid))) {
+        closeOpenRun(s, tr, timeStr, s.endWeekly);
+        s.active = false;
+        s.usedWeekly = sumRunsUsed(s);
+      }
+    }
+    const newSession = {
       lsPid: lsPid ?? null,
+      source,
       startAt: timeStr,
       endAt: timeStr,
-      startWeekly: 100,
-      endWeekly: 100,
+      startWeekly: weeklyPct,
+      endWeekly: weeklyPct,
       usedWeekly: 0,
       active: true
-    }];
+    };
+    tr.prevPct = weeklyPct;
+    syncRuns(newSession, tk, weeklyPct, timeStr, runningAgents);
+    newSession.usedWeekly = sumRunsUsed(newSession);
+    list.unshift(newSession);
+    for (let i = list.length - 1; i >= 0 && list.length > MAX_SESSIONS; i--) {
+      if (!list[i]?.active) list.splice(i, 1);
+    }
+    store[key] = list;
     saveStore(filePath, store);
     return store[key];
-  }
-  const head = list[0];
-  if (head && head.active && (lsPid == null || head.lsPid === lsPid)) {
-    let dirty = false;
-    if (head.endWeekly !== weeklyPct || !head.endAt) {
-      head.endWeekly = weeklyPct;
-      head.endAt = timeStr;
-      delete head.reset;
-      head.usedWeekly = calcUsed(head.startWeekly, weeklyPct);
-      dirty = true;
-    }
-    if (syncRuns(head, key, weeklyPct, timeStr, runningAgents)) dirty = true;
-    store[key] = list.slice(0, MAX_ENTRIES);
-    if (dirty) saveStore(filePath, store);
-    return store[key];
-  }
-  if (head?.active) {
-    closeOpenRun(head, tr, timeStr, head.endWeekly);
-    head.active = false;
-  }
-  const newSession = {
-    lsPid: lsPid ?? null,
-    startAt: timeStr,
-    endAt: timeStr,
-    startWeekly: weeklyPct,
-    endWeekly: weeklyPct,
-    usedWeekly: 0,
-    active: true
-  };
-  tr.prevPct = weeklyPct;
-  syncRuns(newSession, key, weeklyPct, timeStr, runningAgents);
-  list.unshift(newSession);
-  store[key] = list.slice(0, MAX_ENTRIES);
-  saveStore(filePath, store);
-  return store[key];
+  });
 }
-function finalizeActiveSession(accountKey, lsPid, latestPct, timeStr) {
+function finalizeActiveSession(accountKey, lsPid, latestPct, timeStr, source = "desktop", { callerPid = null } = {}) {
   if (!accountKey) return [];
   const filePath = ensureHistoryFile();
   const key = keyOf(accountKey);
-  const store = readStore(filePath, key);
-  const list = Array.isArray(store[key]) ? store[key] : [];
-  const head = list[0];
-  if (!head || !head.active) return list;
-  if (lsPid != null && head.lsPid != null && head.lsPid !== lsPid) return list;
-  const tr = getTracker(key);
-  const pct = typeof latestPct === "number" && Number.isFinite(latestPct) ? latestPct : head.endWeekly;
-  closeOpenRun(head, tr, tr.idleEndAt || timeStr, pct);
-  head.active = false;
-  head.endAt = timeStr;
-  if (typeof latestPct === "number" && Number.isFinite(latestPct)) {
-    head.endWeekly = latestPct;
-    delete head.reset;
-    head.usedWeekly = calcUsed(head.startWeekly, latestPct);
+  return withHistoryLock(filePath, () => {
+    const store = readStore(filePath, key, true);
+    if (store === null) return Array.isArray(lastGoodStore?.[key]) ? lastGoodStore[key] : [];
+    const list = Array.isArray(store[key]) ? store[key] : [];
+    const head = list.find((s) => s.active && (s.source || "desktop") === source && (lsPid == null || s.lsPid == null || s.lsPid === lsPid)) || list.find((s) => s.active && (s.source || "desktop") === source);
+    if (!head) return list;
+    if (head.lsPid != null && lsPid != null && head.lsPid !== lsPid && isPidAlive2(head.lsPid)) return list;
+    if (source === "cli" && head.lsPid != null && callerPid != null && head.lsPid !== callerPid && isPidAlive2(head.lsPid)) return list;
+    const tr = getTracker(key, source);
+    const pct = typeof latestPct === "number" && Number.isFinite(latestPct) ? latestPct : head.endWeekly;
+    closeOpenRun(head, tr, tr.idleEndAt || timeStr, pct);
+    head.active = false;
+    head.endAt = timeStr;
+    if (typeof latestPct === "number" && Number.isFinite(latestPct)) {
+      head.endWeekly = latestPct;
+      delete head.reset;
+    }
+    head.usedWeekly = sumRunsUsed(head);
+    store[key] = list;
+    saveStore(filePath, store);
+    return store[key];
+  });
+}
+
+// src/httpBridge.mjs
+import http from "http";
+import net from "net";
+import fs3 from "fs";
+import os3 from "os";
+import path3 from "path";
+import { execFile } from "child_process";
+import { promisify } from "util";
+var execFileAsync = promisify(execFile);
+var LOCAL_AGY = path3.join(process.env.LOCALAPPDATA || "", "agy", "bin", "agy.exe");
+var AGY_BIN = fs3.existsSync(LOCAL_AGY) ? LOCAL_AGY : "agy";
+var DEFAULT_PORT = 4415;
+var MAX_PORT = 4425;
+var PLUGIN_ID = "antigravity-token-live";
+var HOST = ["127", "0", "0", "1"].join(".");
+var PROTO = "http://";
+var PLUGINS_FILE = path3.join(os3.homedir(), ".gemini", "antigravity", "cli-control-plugins.json");
+var CSP_FRAME = `frame-ancestors 'self' ${[4411, 4412].flatMap((p) => [HOST, "localhost"].map((h) => `${PROTO}${h}:${p}`)).join(" ")}`;
+var weStartedCliServer = false;
+var cliBootPromise = null;
+var cliWatchTimer = null;
+var popupLaunchedOnce = false;
+function isPortOpen(port) {
+  return new Promise((resolve) => {
+    const sock = net.connect({ host: HOST, port, timeout: 250 }, () => {
+      sock.destroy();
+      resolve(true);
+    });
+    sock.on("timeout", () => {
+      sock.destroy();
+      resolve(false);
+    });
+    sock.on("error", () => resolve(false));
+  });
+}
+async function isCliControlUp() {
+  return await isPortOpen(4411) || await isPortOpen(4412);
+}
+async function stopManagedCliServer() {
+  if (!weStartedCliServer) return;
+  weStartedCliServer = false;
+  if (cliWatchTimer) {
+    clearInterval(cliWatchTimer);
+    cliWatchTimer = null;
   }
-  store[key] = list.slice(0, MAX_ENTRIES);
-  saveStore(filePath, store);
-  return store[key];
+  try {
+    await execFileAsync(AGY_BIN, ["server", "stop"], { timeout: 6e3, windowsHide: true });
+  } catch {
+  }
+}
+async function ensureCliServer() {
+  if (cliBootPromise) return cliBootPromise;
+  cliBootPromise = (async () => {
+    if (!await isCliControlUp()) return false;
+    try {
+      await execFileAsync(AGY_BIN, ["server", "start"], { timeout: 12e3, windowsHide: true });
+      weStartedCliServer = true;
+      if (!cliWatchTimer) {
+        cliWatchTimer = setInterval(async () => {
+          if (weStartedCliServer && !await isCliControlUp()) await stopManagedCliServer();
+        }, 5e3);
+        cliWatchTimer.unref();
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  })().finally(() => {
+    cliBootPromise = null;
+  });
+  return cliBootPromise;
+}
+var sleepSync2 = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function upsertPluginRegistry(port) {
+  let list = [];
+  try {
+    if (fs3.existsSync(PLUGINS_FILE)) {
+      const parsed = JSON.parse(fs3.readFileSync(PLUGINS_FILE, "utf8"));
+      const rawList = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.plugins) ? parsed.plugins : [];
+      list = rawList.filter((p) => p?.id !== PLUGIN_ID);
+    }
+  } catch {
+  }
+  const base = `${PROTO}${HOST}:${port}`;
+  list.push({ id: PLUGIN_ID, name: "Antigravity Token Live", url: `${base}/`, icon: `${base}/assets/logo.png`, badge: "TL", enabled: true, order: 10 });
+  const tmp = `${PLUGINS_FILE}.${process.pid}.tmp`;
+  for (let i = 0; i < 3; i++) {
+    try {
+      fs3.mkdirSync(path3.dirname(PLUGINS_FILE), { recursive: true });
+      fs3.writeFileSync(tmp, JSON.stringify({ plugins: list }, null, 2), "utf8");
+      fs3.renameSync(tmp, PLUGINS_FILE);
+      return;
+    } catch {
+      try {
+        if (fs3.existsSync(tmp)) fs3.unlinkSync(tmp);
+      } catch {
+      }
+      if (i < 2) sleepSync2(25);
+    }
+  }
+}
+function probeExistingPlugin(port) {
+  return new Promise((resolve) => {
+    const req = http.get({ host: HOST, port, path: "/api/health", timeout: 600 }, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (c) => {
+        if (body.length < 4096) body += c;
+      });
+      res.on("end", () => {
+        try {
+          const d = JSON.parse(body);
+          resolve(d?.ok === true && d?.plugin === PLUGIN_ID);
+        } catch {
+          resolve(false);
+        }
+      });
+    });
+    req.on("timeout", () => {
+      req.destroy();
+      resolve(false);
+    });
+    req.on("error", () => resolve(false));
+  });
+}
+function send(res, status, contentType, body) {
+  res.writeHead(status, { "Content-Type": contentType, "Content-Security-Policy": CSP_FRAME, "Cache-Control": "no-store" });
+  res.end(body);
+}
+var sendJson = (res, status, obj) => send(res, status, "application/json; charset=utf-8", JSON.stringify(obj));
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > 8192) {
+        req.destroy();
+        return reject(Object.assign(new Error("Body too large"), { status: 413 }));
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"));
+      } catch {
+        reject(Object.assign(new Error("Invalid JSON"), { status: 400 }));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+var listenOnPort = (server2, port) => new Promise((resolve, reject) => {
+  const onErr = (err) => {
+    server2.off("listening", onOk);
+    reject(err);
+  };
+  const onOk = () => {
+    server2.off("error", onErr);
+    resolve(port);
+  };
+  server2.once("error", onErr);
+  server2.once("listening", onOk);
+  server2.listen(port, HOST);
+});
+async function startHttpDaemon({ readState: readState2, writeState: writeState2, launchWidget: launchWidget2, appHtmlPath, logoPath, version: version2 }) {
+  let boundPort = null;
+  const server2 = http.createServer(async (req, res) => {
+    const pathname = (req.url || "/").split("?")[0];
+    if (req.method === "GET" && pathname === "/api/health") {
+      return sendJson(res, 200, { ok: true, plugin: PLUGIN_ID, version: version2, port: boundPort, pid: process.pid });
+    }
+    if (req.method === "GET" && pathname === "/") {
+      try {
+        return send(res, 200, "text/html; charset=utf-8", fs3.readFileSync(appHtmlPath, "utf8"));
+      } catch {
+        return sendJson(res, 404, { error: "app.html not found" });
+      }
+    }
+    if (req.method === "GET" && pathname === "/assets/logo.png") {
+      if (!fs3.existsSync(logoPath)) return sendJson(res, 404, { error: "logo.png not found" });
+      return send(res, 200, "image/png", fs3.readFileSync(logoPath));
+    }
+    if (req.method === "GET" && pathname === "/api/poll") {
+      let data = null;
+      let fallback = null;
+      try {
+        data = await fetchLiveGeminiQuota(0);
+      } catch (err) {
+        if (err?.code === "NO_PROCESS" && await ensureCliServer()) {
+          try {
+            data = await fetchLiveGeminiQuota(0);
+          } catch (e2) {
+            err = e2;
+          }
+        }
+        if (!data) {
+          fallback = {
+            errorCode: err?.code || "",
+            error: err?.detail || err?.message || String(err),
+            windows: { weekly: { available: false }, fiveHour: { available: false } }
+          };
+        }
+      }
+      let st = readState2();
+      if (data?.connected) {
+        const blocked = Boolean(data.requiresPro);
+        if (st.blocked !== blocked) {
+          writeState2({ blocked });
+          st = readState2();
+        }
+        if (!blocked && st.enabled && !popupLaunchedOnce) {
+          popupLaunchedOnce = true;
+          launchWidget2();
+        } else if (blocked || !st.enabled) {
+          popupLaunchedOnce = false;
+        }
+      }
+      const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
+      const { accountKey, runningAgents: _, ...safeData } = data || fallback;
+      if (data?.connected) {
+        return sendJson(res, 200, { ...safeData, offlineHost: false, popup, history: getHistoryList(accountKey, { fallbackLatest: true }) });
+      }
+      return sendJson(res, 200, { ...safeData, connected: false, offlineHost: !await isCliControlUp(), requiresPro: false, popup, history: getHistoryList(null, { fallbackLatest: true }) });
+    }
+    if (req.method === "POST" && pathname === "/api/config") {
+      try {
+        const args = await readJsonBody(req);
+        const cur = readState2();
+        const patch = {};
+        if (typeof args?.enabled === "boolean") patch.enabled = args.enabled;
+        if (typeof args?.pollIntervalSec === "number") patch.pollIntervalSec = args.pollIntervalSec;
+        if (typeof args?.bgOpacity === "number") patch.bgOpacity = args.bgOpacity;
+        if (typeof args?.lang === "string") patch.lang = args.lang;
+        if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
+        const popup = writeState2(patch);
+        if (!popup.enabled) popupLaunchedOnce = false;
+        else if (!cur.blocked && (!cur.enabled || !popupLaunchedOnce)) {
+          popupLaunchedOnce = true;
+          launchWidget2();
+        }
+        return sendJson(res, 200, { popup });
+      } catch (err) {
+        return sendJson(res, err?.status || 400, { error: err?.message || "Bad request" });
+      }
+    }
+    return sendJson(res, 404, { error: "Not found" });
+  });
+  for (let port = DEFAULT_PORT; port <= MAX_PORT; port++) {
+    try {
+      boundPort = await listenOnPort(server2, port);
+      break;
+    } catch (err) {
+      if (err?.code !== "EADDRINUSE") throw err;
+      if (await probeExistingPlugin(port)) {
+        upsertPluginRegistry(port);
+        process.exit(0);
+      }
+    }
+  }
+  if (boundPort === null) throw new Error(`No available port in ${DEFAULT_PORT}-${MAX_PORT}`);
+  upsertPluginRegistry(boundPort);
+  const initSt = readState2();
+  if (initSt.enabled && !initSt.blocked && await isCliControlUp()) {
+    popupLaunchedOnce = true;
+    launchWidget2();
+    void ensureCliServer();
+  }
+  const stop = async () => {
+    await stopManagedCliServer();
+    server2.close(() => process.exit(0));
+  };
+  process.on("SIGTERM", stop);
+  process.on("SIGINT", stop);
 }
 
 // src/server.mjs
-var __dirname = path3.dirname(fileURLToPath(import.meta.url));
+var __dirname = path4.dirname(fileURLToPath(import.meta.url));
 var APP_URI = "ui://vestormer/app.html";
 var APP_MIME = "text/html;profile=mcp-app";
-var STATE_FILE2 = path3.join(os3.homedir(), ".gemini", "antigravity", "vestormer-state.json");
+var STATE_FILE2 = path4.join(os4.homedir(), ".gemini", "antigravity", "vestormer-state.json");
 var VALID_POLL = [1, 2, 5, 10, 30];
 var VALID_LANG = ["en", "vi"];
 var lastAccountKey = null;
@@ -17578,6 +18084,29 @@ var widgetLaunched = false;
 var retryTimer = null;
 var finalized = false;
 var lastClientPollAt = 0;
+var lastGoodState = null;
+var lastSafeData = null;
+var quotaInFlight = null;
+var sleepSync3 = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function detectAppSource() {
+  const execPath = process.execPath || "";
+  if (/antigravity ide/i.test(execPath)) return "ide";
+  if (/[\\/]agy(\.exe)?$/i.test(execPath)) return "cli";
+  if (process.platform === "win32" && process.ppid > 0) {
+    try {
+      const out = execFileSync("tasklist", ["/FI", `PID eq ${process.ppid}`, "/FO", "CSV", "/NH"], {
+        encoding: "utf8",
+        timeout: 3e3,
+        windowsHide: true
+      });
+      if (/\bagy\.exe\b/i.test(out)) return "cli";
+      if (/antigravity ide/i.test(out)) return "ide";
+    } catch {
+    }
+  }
+  return "desktop";
+}
+var APP_SOURCE = detectAppSource();
 function formatNow() {
   const d = /* @__PURE__ */ new Date();
   const p = (n) => String(n).padStart(2, "0");
@@ -17589,23 +18118,28 @@ var clampOpacity = (v) => {
 };
 function readState() {
   const def = { enabled: true, blocked: false, collapsed: false, pollIntervalSec: 5, bgOpacity: 100, lang: "en", refreshNonce: 0 };
-  try {
-    if (!fs3.existsSync(STATE_FILE2)) return def;
-    const raw = JSON.parse(fs3.readFileSync(STATE_FILE2, "utf8"));
-    const legacyOp = raw.bgMode === "transparent" ? 0 : raw.bgMode === "default" && raw.bgOpacity == null ? 100 : raw.bgOpacity;
-    return {
-      ...raw,
-      enabled: typeof raw.enabled === "boolean" ? raw.enabled : true,
-      blocked: Boolean(raw.blocked),
-      collapsed: Boolean(raw.collapsed),
-      pollIntervalSec: VALID_POLL.includes(Number(raw.pollIntervalSec)) ? Number(raw.pollIntervalSec) : 5,
-      bgOpacity: clampOpacity(legacyOp),
-      lang: VALID_LANG.includes(raw.lang) ? raw.lang : "en",
-      refreshNonce: Number(raw.refreshNonce) || 0
-    };
-  } catch {
-    return def;
+  if (!fs4.existsSync(STATE_FILE2)) return def;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const raw = JSON.parse(fs4.readFileSync(STATE_FILE2, "utf8"));
+      const legacyOp = raw.bgMode === "transparent" ? 0 : raw.bgMode === "default" && raw.bgOpacity == null ? 100 : raw.bgOpacity;
+      const state = {
+        ...raw,
+        enabled: typeof raw.enabled === "boolean" ? raw.enabled : true,
+        blocked: Boolean(raw.blocked),
+        collapsed: Boolean(raw.collapsed),
+        pollIntervalSec: VALID_POLL.includes(Number(raw.pollIntervalSec)) ? Number(raw.pollIntervalSec) : 5,
+        bgOpacity: clampOpacity(legacyOp),
+        lang: VALID_LANG.includes(raw.lang) ? raw.lang : "en",
+        refreshNonce: Number(raw.refreshNonce) || 0
+      };
+      lastGoodState = state;
+      return state;
+    } catch {
+      if (i < 2) sleepSync3(25);
+    }
   }
+  return lastGoodState ? { ...lastGoodState } : def;
 }
 function writeState(patch) {
   const next = { ...readState(), ...patch };
@@ -17613,17 +18147,28 @@ function writeState(patch) {
   next.pollIntervalSec = VALID_POLL.includes(Number(next.pollIntervalSec)) ? Number(next.pollIntervalSec) : 5;
   next.bgOpacity = clampOpacity(next.bgOpacity);
   next.lang = VALID_LANG.includes(next.lang) ? next.lang : "en";
-  try {
-    fs3.mkdirSync(path3.dirname(STATE_FILE2), { recursive: true });
-    fs3.writeFileSync(STATE_FILE2, JSON.stringify(next), "utf8");
-  } catch {
+  const tmp = `${STATE_FILE2}.${process.pid}.tmp`;
+  for (let i = 0; i < 3; i++) {
+    try {
+      fs4.mkdirSync(path4.dirname(STATE_FILE2), { recursive: true });
+      fs4.writeFileSync(tmp, JSON.stringify(next), "utf8");
+      fs4.renameSync(tmp, STATE_FILE2);
+      lastGoodState = next;
+      break;
+    } catch {
+      try {
+        if (fs4.existsSync(tmp)) fs4.unlinkSync(tmp);
+      } catch {
+      }
+      if (i < 2) sleepSync3(25);
+    }
   }
   return { enabled: next.enabled, pollIntervalSec: next.pollIntervalSec, bgOpacity: next.bgOpacity, lang: next.lang };
 }
 function launchWidget() {
   if (process.platform !== "win32") return;
-  const vbsPath = path3.join(__dirname, "..", "widget", "launch.vbs");
-  if (!fs3.existsSync(vbsPath)) return;
+  const vbsPath = path4.join(__dirname, "..", "widget", "launch.vbs");
+  if (!fs4.existsSync(vbsPath)) return;
   try {
     spawn("wscript.exe", [vbsPath], { detached: true, stdio: "ignore", windowsHide: true }).unref();
   } catch {
@@ -17633,7 +18178,7 @@ function setRetryLoop(active) {
   if (active && !retryTimer) {
     retryTimer = setInterval(async () => {
       try {
-        processQuota(await fetchLiveGeminiQuota());
+        processQuota(await fetchLiveGeminiQuota(process.ppid, APP_SOURCE));
       } catch {
       }
     }, 1e4);
@@ -17645,10 +18190,12 @@ function setRetryLoop(active) {
 }
 function processQuota(data) {
   if (!data?.connected) return getHistoryList(lastAccountKey);
+  const { accountKey: _, runningAgents: __, ...safeData } = data;
+  lastSafeData = safeData;
   const key = data.accountKey || lastAccountKey || "default";
   const timeStr = data.fetchedAtLocal || formatNow();
   if (lastAccountKey && lastAccountKey !== key) {
-    finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, timeStr);
+    finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, timeStr, APP_SOURCE, { callerPid: process.ppid });
     lastWeeklyPct = null;
   }
   lastAccountKey = key;
@@ -17662,6 +18209,7 @@ function processQuota(data) {
     return [];
   }
   if (st.blocked) widgetLaunched = false;
+  if (!st.enabled) widgetLaunched = false;
   if (st.enabled && !widgetLaunched) {
     widgetLaunched = true;
     launchWidget();
@@ -17669,17 +18217,32 @@ function processQuota(data) {
   const wPct = data.windows?.weekly?.available ? data.windows.weekly.remainingPercentage : null;
   if (typeof wPct === "number") {
     lastWeeklyPct = wPct;
-    return recordWeeklyTick(key, lastLsPid, wPct, timeStr, data.runningAgents);
+    return recordWeeklyTick(key, lastLsPid, wPct, timeStr, data.runningAgents, APP_SOURCE);
   }
   return getHistoryList(key);
 }
-async function getQuotaPayload() {
+function fetchQuotaDedup(forceRefresh = true) {
+  if (!quotaInFlight) {
+    quotaInFlight = (async () => {
+      const data = await fetchLiveGeminiQuota(process.ppid, APP_SOURCE, { forceRefresh });
+      const history = processQuota(data);
+      return { data, history };
+    })().finally(() => {
+      quotaInFlight = null;
+    });
+  }
+  return quotaInFlight;
+}
+var buildPopup = (st) => ({ enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang });
+async function getQuotaPayload({ allowCache = false } = {}) {
   lastClientPollAt = Date.now();
   const st = readState();
-  const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
+  const popup = buildPopup(st);
+  if (allowCache && lastSafeData) {
+    return { ...lastSafeData, fromCache: true, popup, history: getHistoryList(lastAccountKey) };
+  }
   try {
-    const data = await fetchLiveGeminiQuota();
-    const history = processQuota(data);
+    const { data, history } = await fetchQuotaDedup(!allowCache);
     const { accountKey: _, runningAgents: __, ...safeData } = data;
     return { ...safeData, popup, history };
   } catch (err) {
@@ -17696,18 +18259,25 @@ async function getQuotaPayload() {
   }
 }
 function formatSummary(data) {
-  if (!data.connected) return `Vestormer: ${data.error}`;
-  if (data.requiresPro) return "Antigravity Token Live: C\u1EA7n g\xF3i Google AI Pro \u0111\u1EC3 theo d\xF5i \u0111\u1EA7y \u0111\u1EE7 2 c\u1EEDa s\u1ED5 h\u1EA1n m\u1EE9c (Tu\u1EA7n & 5 Gi\u1EDD).";
-  const fmt = (label, w) => w?.available ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% c\xF2n l\u1EA1i (${w.timeUntilResetFormatted}, l\xFAc ${w.resetTimeLocal})` : `- ${label}: Ch\u01B0a nh\u1EADn \u0111\u01B0\u1EE3c d\u1EEF li\u1EC7u`;
-  return ["Antigravity Token Live", fmt("Weekly Limit", data.windows.weekly), fmt("5-Hour Limit", data.windows.fiveHour)].join("\n");
+  const vi = data?.popup?.lang === "vi";
+  if (!data.connected) return `Antigravity Token Live: ${data.error}`;
+  if (data.requiresPro) {
+    return vi ? "Antigravity Token Live: C\u1EA7n g\xF3i Google AI Pro \u0111\u1EC3 theo d\xF5i \u0111\u1EA7y \u0111\u1EE7 2 c\u1EEDa s\u1ED5 h\u1EA1n m\u1EE9c (Tu\u1EA7n & 5 Gi\u1EDD)." : "Antigravity Token Live: Google AI Pro is required to track both quota windows (Weekly & 5-Hour).";
+  }
+  const fmt = (label, w) => w?.available ? vi ? `- ${label}: ${w.remainingPercentage.toFixed(2)}% c\xF2n l\u1EA1i (${w.timeUntilResetFormatted}, l\xFAc ${w.resetTimeLocal})` : `- ${label}: ${w.remainingPercentage.toFixed(2)}% remaining (${w.timeUntilResetFormatted}, at ${w.resetTimeLocal})` : `- ${label}: ${vi ? "Ch\u01B0a nh\u1EADn \u0111\u01B0\u1EE3c d\u1EEF li\u1EC7u" : "No data yet"}`;
+  return [
+    "Antigravity Token Live",
+    fmt(vi ? "Gi\u1EDBi h\u1EA1n Tu\u1EA7n" : "Weekly Limit", data.windows.weekly),
+    fmt(vi ? "Gi\u1EDBi h\u1EA1n 5 Gi\u1EDD" : "5-Hour Limit", data.windows.fiveHour)
+  ].join("\n");
 }
-var server = new Server({ name: "vestormer", version: true ? "1.1.1" : "1.1.0" }, { capabilities: { tools: {}, resources: {} } });
+var server = new Server({ name: "vestormer", version: true ? "2.0.0" : "2.0.0" }, { capabilities: { tools: {}, resources: {} } });
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
   resources: [{ uri: APP_URI, name: "Antigravity Token Live", mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }]
 }));
 server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
   if (req.params.uri !== APP_URI) throw new Error(`Unknown resource: ${req.params.uri}`);
-  const text = fs3.readFileSync(path3.join(__dirname, "app.html"), "utf8");
+  const text = fs4.readFileSync(path4.join(__dirname, "app.html"), "utf8");
   return { contents: [{ uri: APP_URI, mimeType: APP_MIME, text, _meta: { ui: { prefersBorder: false } } }] };
 });
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -17765,7 +18335,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
     const popup = writeState(patch);
     if (!popup.enabled) widgetLaunched = false;
-    else if (!cur.blocked) {
+    else if (!cur.blocked && (!cur.enabled || !widgetLaunched)) {
       widgetLaunched = true;
       launchWidget();
     }
@@ -17774,14 +18344,14 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   if (name !== "open_gemini_monitor" && name !== "poll_gemini_quota") {
     throw new Error(`Unknown tool: ${name}`);
   }
-  const data = await getQuotaPayload();
+  const data = await getQuotaPayload({ allowCache: name === "open_gemini_monitor" });
   return { content: [{ type: "text", text: formatSummary(data) }], structuredContent: data };
 });
 async function initSessionTracking() {
   ensureHistoryFile();
   for (let i = 0; i < 3; i++) {
     try {
-      processQuota(await fetchLiveGeminiQuota());
+      await fetchQuotaDedup(false);
       return;
     } catch {
       await new Promise((r) => setTimeout(r, 3e3));
@@ -17793,7 +18363,7 @@ async function shutdownSession(exitAfter = false) {
   finalized = true;
   try {
     const data = await Promise.race([
-      fetchLiveGeminiQuota(),
+      fetchLiveGeminiQuota(process.ppid, APP_SOURCE),
       new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1200))
     ]);
     if (data?.accountKey && (!lastAccountKey || data.accountKey === lastAccountKey)) {
@@ -17805,26 +18375,37 @@ async function shutdownSession(exitAfter = false) {
     }
   } catch {
   }
-  finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, formatNow());
+  finalizeActiveSession(lastAccountKey, lastLsPid, lastWeeklyPct, formatNow(), APP_SOURCE, { callerPid: process.ppid });
   if (exitAfter) process.exit(0);
 }
-await server.connect(new StdioServerTransport());
-void initSessionTracking();
-function scheduleBgPoll() {
-  const delay = hasPendingRun(lastAccountKey) ? 2e3 : 5e3;
-  const timer = setTimeout(async () => {
-    try {
-      if (Date.now() - lastClientPollAt >= 1800) {
-        processQuota(await fetchLiveGeminiQuota());
+if (process.argv.includes("--http-daemon")) {
+  await startHttpDaemon({
+    readState,
+    writeState,
+    launchWidget,
+    appHtmlPath: path4.join(__dirname, "app.html"),
+    logoPath: path4.join(__dirname, "..", "assets", "logo.png"),
+    version: true ? "2.0.0" : "2.0.0"
+  });
+} else {
+  let scheduleBgPoll = function() {
+    const delay = hasPendingRun(lastAccountKey, APP_SOURCE) ? 2e3 : 5e3;
+    const timer = setTimeout(async () => {
+      try {
+        if (Date.now() - lastClientPollAt >= 1800) {
+          await fetchQuotaDedup(true);
+        }
+      } catch {
       }
-    } catch {
-    }
-    if (!finalized) scheduleBgPoll();
-  }, delay);
-  timer.unref();
+      if (!finalized) scheduleBgPoll();
+    }, delay);
+    timer.unref();
+  };
+  await server.connect(new StdioServerTransport());
+  void initSessionTracking();
+  scheduleBgPoll();
+  process.stdin.on("end", () => void shutdownSession(true));
+  process.stdin.on("close", () => void shutdownSession(true));
+  process.on("SIGTERM", () => void shutdownSession(true));
+  process.on("SIGINT", () => void shutdownSession(true));
 }
-scheduleBgPoll();
-process.stdin.on("end", () => void shutdownSession(true));
-process.stdin.on("close", () => void shutdownSession(true));
-process.on("SIGTERM", () => void shutdownSession(true));
-process.on("SIGINT", () => void shutdownSession(true));

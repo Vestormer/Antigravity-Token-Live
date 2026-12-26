@@ -4,26 +4,67 @@ import path from 'path';
 
 const STATE_FILE = path.join(os.homedir(), '.gemini', 'antigravity', 'vestormer-state.json');
 const FALLBACK_HISTORY = path.join(os.homedir(), '.gemini', 'antigravity', 'History.json');
-const MAX_ENTRIES = 100;
-const MAX_RUNS = 100;
 const SETTLE_MS = 6000;
+const MAX_SESSIONS = 100;
 
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const trackers = new Map();
+let lastGoodStore = null;
 
 const keyOf = (k) => (typeof k === 'string' && k.trim() ? k.trim() : 'default');
 
-function getTracker(key) {
-    let tr = trackers.get(key);
+function isPidAlive(pid) {
+    if (typeof pid !== 'number' || pid <= 0) return false;
+    try {
+        process.kill(pid, 0);
+        return true;
+    } catch (err) {
+        return err?.code === 'EPERM';
+    }
+}
+
+function withHistoryLock(filePath, fn) {
+    const lockPath = `${filePath}.lock`;
+    try { fs.mkdirSync(path.dirname(filePath), { recursive: true }); } catch { /* ignore */ }
+    let fd = null;
+    for (let i = 0; i < 25; i++) {
+        try {
+            fd = fs.openSync(lockPath, 'wx');
+            break;
+        } catch (err) {
+            if (err?.code === 'EEXIST') {
+                try {
+                    if (Date.now() - fs.statSync(lockPath).mtimeMs > 5000) fs.unlinkSync(lockPath);
+                } catch { /* ignore */ }
+                if (i < 24) sleepSync(20);
+            } else {
+                break;
+            }
+        }
+    }
+    try {
+        return fn();
+    } finally {
+        if (fd !== null) {
+            try { fs.closeSync(fd); } catch { /* ignore */ }
+            try { fs.unlinkSync(lockPath); } catch { /* ignore */ }
+        }
+    }
+}
+
+function getTracker(key, source = 'desktop') {
+    const tk = `${key}|${source}`;
+    let tr = trackers.get(tk);
     if (!tr) {
         tr = { idleSinceMs: null, idleEndAt: null, prevPct: null, activeAgents: new Map(), seenPrompts: new Set() };
-        trackers.set(key, tr);
+        trackers.set(tk, tr);
     }
     return tr;
 }
 
-export function hasPendingRun(accountKey) {
+export function hasPendingRun(accountKey, source = 'desktop') {
     if (!accountKey) return false;
-    const tr = trackers.get(keyOf(accountKey));
+    const tr = trackers.get(`${keyOf(accountKey)}|${source}`);
     return Boolean(tr && (tr.activeAgents.size > 0 || tr.idleSinceMs != null));
 }
 
@@ -51,38 +92,78 @@ export function ensureHistoryFile() {
 }
 
 function saveStore(filePath, store) {
-    try {
-        fs.mkdirSync(path.dirname(filePath), { recursive: true });
-        fs.writeFileSync(filePath, JSON.stringify(store, null, 2), 'utf8');
-    } catch { /* ignore */ }
-}
-
-function readStore(filePath, migrateKey = null) {
-    try {
-        const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        if (Array.isArray(raw)) {
-            if (!migrateKey) return { __legacy: raw };
-            const migrated = raw.length ? { [migrateKey]: raw.slice(0, MAX_ENTRIES) } : {};
-            saveStore(filePath, migrated);
-            return migrated;
+    const tmp = `${filePath}.${process.pid}.tmp`;
+    for (let i = 0; i < 3; i++) {
+        try {
+            fs.mkdirSync(path.dirname(filePath), { recursive: true });
+            fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
+            fs.renameSync(tmp, filePath);
+            return;
+        } catch {
+            try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch { /* ignore */ }
+            if (i < 2) sleepSync(25);
         }
-        return raw && typeof raw === 'object' ? raw : {};
-    } catch {
-        return {};
     }
 }
 
-export function getHistoryList(accountKey) {
+function readStore(filePath, migrateKey = null, strict = false) {
+    if (!fs.existsSync(filePath)) return {};
+    for (let i = 0; i < 3; i++) {
+        try {
+            const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            if (Array.isArray(raw)) {
+                if (!migrateKey) {
+                    const legacy = { __legacy: raw };
+                    lastGoodStore = legacy;
+                    return legacy;
+                }
+                const migrated = raw.length ? { [migrateKey]: raw } : {};
+                saveStore(filePath, migrated);
+                lastGoodStore = migrated;
+                return migrated;
+            }
+            const obj = raw && typeof raw === 'object' ? raw : {};
+            lastGoodStore = obj;
+            return obj;
+        } catch {
+            if (i < 2) sleepSync(25);
+        }
+    }
+    return strict ? null : (lastGoodStore || {});
+}
+
+export function getHistoryList(accountKey, opts = {}) {
     const filePath = ensureHistoryFile();
     const key = typeof accountKey === 'string' && accountKey.trim() ? accountKey.trim() : null;
     const store = readStore(filePath, key);
-    if (!key && Array.isArray(store.__legacy)) return store.__legacy;
-    return Array.isArray(store[keyOf(key)]) ? store[keyOf(key)] : [];
+    if (!key && Array.isArray(store.__legacy) && (store.__legacy.length > 0 || !opts?.fallbackLatest)) {
+        return store.__legacy;
+    }
+    const direct = store[keyOf(key)];
+    if (Array.isArray(direct) && direct.length > 0) return direct;
+    if (!opts?.fallbackLatest) return Array.isArray(direct) ? direct : [];
+    let best = [];
+    let bestTs = -1;
+    for (const arr of Object.values(store)) {
+        if (!Array.isArray(arr) || arr.length === 0) continue;
+        const raw = arr[0]?.endAt || arr[0]?.startAt;
+        const ts = typeof raw === 'number' ? raw : (Date.parse(raw || '') || 0);
+        if (ts > bestTs) {
+            bestTs = ts;
+            best = arr;
+        }
+    }
+    return best;
 }
 
 function calcUsed(startPct, endPct) {
     if (typeof startPct !== 'number' || typeof endPct !== 'number') return 0;
     return endPct > startPct + 15 ? 0 : Number(Math.max(0, startPct - endPct).toFixed(2));
+}
+
+function sumRunsUsed(s) {
+    if (!Array.isArray(s?.runs)) return 0;
+    return Number(s.runs.reduce((acc, r) => acc + Math.max(0, Number(r?.usedWeekly) || 0), 0).toFixed(2));
 }
 
 function appendPrompts(run, agents, tr) {
@@ -103,15 +184,21 @@ function appendPrompts(run, agents, tr) {
 }
 
 function closeOpenRun(head, tr, endAt, endPct) {
-    const run = head?.runs?.[0];
-    if (!run || run.status !== 'consuming') return false;
-    run.status = 'stopped';
-    if (endAt) run.endAt = endAt;
-    if (typeof endPct === 'number' && Number.isFinite(endPct)) {
-        run.endWeekly = endPct;
-        if (endPct > run.startWeekly) run.startWeekly = endPct;
-        run.usedWeekly = calcUsed(run.startWeekly, endPct);
+    if (!Array.isArray(head?.runs)) return false;
+    let closed = false;
+    const hasPct = typeof endPct === 'number' && Number.isFinite(endPct);
+    for (const run of head.runs) {
+        if (run?.status !== 'consuming') continue;
+        run.status = 'stopped';
+        if (endAt) run.endAt = endAt;
+        if (hasPct) {
+            run.endWeekly = endPct;
+            if (endPct > run.startWeekly) run.startWeekly = endPct;
+            run.usedWeekly = calcUsed(run.startWeekly, endPct);
+        }
+        closed = true;
     }
+    if (!closed) return false;
     tr.idleSinceMs = null;
     tr.idleEndAt = null;
     tr.activeAgents.clear();
@@ -119,8 +206,12 @@ function closeOpenRun(head, tr, endAt, endPct) {
     return true;
 }
 
-function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
-    const tr = getTracker(key);
+function syncRuns(head, tk, weeklyPct, timeStr, runningAgents, fresherPct = null) {
+    let tr = trackers.get(tk);
+    if (!tr) {
+        const sep = String(tk).lastIndexOf('|');
+        tr = sep > 0 ? getTracker(tk.slice(0, sep), tk.slice(sep + 1)) : getTracker(tk);
+    }
     const nowMs = Date.now();
     const agents = Array.isArray(runningAgents) ? runningAgents : [];
     let dirty = false;
@@ -141,7 +232,10 @@ function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
 
         const currentOpen = head.runs?.[0]?.status === 'consuming' ? head.runs[0] : null;
         if (!currentOpen) {
-            const startWeekly = tr.prevPct ?? weeklyPct;
+            let startWeekly = tr.prevPct ?? weeklyPct;
+            if (typeof fresherPct === 'number' && fresherPct < startWeekly && startWeekly - fresherPct <= 15) {
+                startWeekly = fresherPct;
+            }
             const newRun = {
                 startAt: timeStr,
                 endAt: timeStr,
@@ -159,7 +253,6 @@ function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
             for (const ag of agents) tr.activeAgents.set(ag.id, ag.stepIdx ?? null);
             if (!Array.isArray(head.runs)) head.runs = [];
             head.runs.unshift(newRun);
-            if (head.runs.length > MAX_RUNS) head.runs.length = MAX_RUNS;
             dirty = true;
         } else {
             tr.idleSinceMs = null;
@@ -200,93 +293,177 @@ function syncRuns(head, key, weeklyPct, timeStr, runningAgents) {
     return dirty;
 }
 
-export function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr, runningAgents = []) {
+export function recordWeeklyTick(accountKey, lsPid, weeklyPct, timeStr, runningAgents = [], source = 'desktop') {
     const filePath = ensureHistoryFile();
     const key = keyOf(accountKey);
-    const store = readStore(filePath, key);
-    const list = Array.isArray(store[key]) ? store[key] : [];
-    if (typeof weeklyPct !== 'number' || !Number.isFinite(weeklyPct)) return list;
+    const tk = `${key}|${source}`;
+    return withHistoryLock(filePath, () => {
+        const store = readStore(filePath, key, true);
+        if (store === null) return Array.isArray(lastGoodStore?.[key]) ? lastGoodStore[key] : [];
+        const list = Array.isArray(store[key]) ? store[key] : [];
+        if (typeof weeklyPct !== 'number' || !Number.isFinite(weeklyPct)) return list;
 
-    const tr = getTracker(key);
-    const hadUsage = list.some((s) => (s.startWeekly ?? 100) < 99.5 || (s.endWeekly ?? 100) < 99.5);
-    if (weeklyPct >= 100 && (list.length > 1 || hadUsage)) {
-        tr.idleSinceMs = null;
-        tr.idleEndAt = null;
-        tr.activeAgents.clear();
-        tr.seenPrompts.clear();
-        tr.prevPct = 100;
-        store[key] = [{
+        const tr = getTracker(key, source);
+        const hadUsage = list.some((s) => (s.startWeekly ?? 100) < 99.5 || (s.endWeekly ?? 100) < 99.5);
+        if (weeklyPct >= 100 && (list.length > 1 || hadUsage)) {
+            tr.idleSinceMs = null;
+            tr.idleEndAt = null;
+            tr.activeAgents.clear();
+            tr.seenPrompts.clear();
+            tr.prevPct = 100;
+            store[key] = [{
+                lsPid: lsPid ?? null,
+                source,
+                startAt: timeStr,
+                endAt: timeStr,
+                startWeekly: 100,
+                endWeekly: 100,
+                usedWeekly: 0,
+                active: true,
+            }];
+            saveStore(filePath, store);
+            return store[key];
+        }
+
+        let dirty = false;
+        for (const s of list) {
+            if (!s.active || (s.source || 'desktop') === source) continue;
+            if (s.lsPid != null && !isPidAlive(s.lsPid)) {
+                if (Array.isArray(s.runs)) {
+                    const hasPct = typeof s.endWeekly === 'number' && Number.isFinite(s.endWeekly);
+                    for (const r of s.runs) {
+                        if (r?.status !== 'consuming') continue;
+                        r.status = 'stopped';
+                        r.endAt = s.endAt || timeStr;
+                        if (hasPct) {
+                            r.endWeekly = s.endWeekly;
+                            if (s.endWeekly > r.startWeekly) r.startWeekly = s.endWeekly;
+                            r.usedWeekly = calcUsed(r.startWeekly, s.endWeekly);
+                        }
+                    }
+                }
+                s.usedWeekly = sumRunsUsed(s);
+                s.active = false;
+                dirty = true;
+            }
+        }
+
+        let head = null;
+        if (source === 'cli') {
+            const cliActive = list.filter((s) => s.active && (s.source || 'desktop') === 'cli');
+            if (cliActive.length > 0) {
+                head = cliActive.find((s) => Array.isArray(s.runs) && s.runs.length > 0 && (lsPid == null || s.lsPid === lsPid))
+                    || cliActive.find((s) => lsPid != null && s.lsPid === lsPid)
+                    || cliActive.find((s) => Array.isArray(s.runs) && s.runs.length > 0)
+                    || cliActive.find((s) => s.lsPid != null && isPidAlive(s.lsPid))
+                    || cliActive[0];
+                for (let i = list.length - 1; i >= 0; i--) {
+                    const s = list[i];
+                    if (s === head || !s.active || (s.source || 'desktop') !== 'cli') continue;
+                    const noUsage = !(s.runs?.length) && !(s.usedWeekly > 0) && Math.abs((s.endWeekly ?? 0) - (s.startWeekly ?? 0)) < 0.01;
+                    if (noUsage) {
+                        list.splice(i, 1);
+                    } else {
+                        closeOpenRun(s, tr, s.endAt || timeStr, s.endWeekly);
+                        s.active = false;
+                        s.usedWeekly = sumRunsUsed(s);
+                    }
+                    dirty = true;
+                }
+            }
+        } else {
+            head = list.find((s) => s.active && (s.source || 'desktop') === source && (lsPid == null || s.lsPid == null || s.lsPid === lsPid)) || null;
+        }
+        if (head) {
+            if (head.source !== source) {
+                head.source = source;
+                dirty = true;
+            }
+            if (lsPid != null && (head.lsPid == null || (source === 'cli' && head.lsPid !== lsPid))) {
+                head.lsPid = lsPid;
+                dirty = true;
+            }
+            const prevEndAt = head.endAt || '';
+            if (head.endWeekly !== weeklyPct || !head.endAt) {
+                head.endWeekly = weeklyPct;
+                head.endAt = timeStr;
+                delete head.reset;
+                dirty = true;
+            }
+            let fresherPct = null;
+            for (const s of list) {
+                if (s !== head && s.active && s.endAt && s.endAt > prevEndAt && typeof s.endWeekly === 'number') {
+                    if (fresherPct === null || s.endWeekly < fresherPct) fresherPct = s.endWeekly;
+                }
+            }
+            if (syncRuns(head, tk, weeklyPct, timeStr, runningAgents, fresherPct)) dirty = true;
+            const nextUsed = sumRunsUsed(head);
+            if (head.usedWeekly !== nextUsed) {
+                head.usedWeekly = nextUsed;
+                dirty = true;
+            }
+            store[key] = list;
+            if (dirty) saveStore(filePath, store);
+            return store[key];
+        }
+
+        for (const s of list) {
+            if (s.active && (s.source || 'desktop') === source && (s.lsPid == null || !isPidAlive(s.lsPid))) {
+                closeOpenRun(s, tr, timeStr, s.endWeekly);
+                s.active = false;
+                s.usedWeekly = sumRunsUsed(s);
+            }
+        }
+        const newSession = {
             lsPid: lsPid ?? null,
+            source,
             startAt: timeStr,
             endAt: timeStr,
-            startWeekly: 100,
-            endWeekly: 100,
+            startWeekly: weeklyPct,
+            endWeekly: weeklyPct,
             usedWeekly: 0,
             active: true,
-        }];
+        };
+        tr.prevPct = weeklyPct;
+        syncRuns(newSession, tk, weeklyPct, timeStr, runningAgents);
+        newSession.usedWeekly = sumRunsUsed(newSession);
+        list.unshift(newSession);
+        for (let i = list.length - 1; i >= 0 && list.length > MAX_SESSIONS; i--) {
+            if (!list[i]?.active) list.splice(i, 1);
+        }
+        store[key] = list;
         saveStore(filePath, store);
         return store[key];
-    }
-
-    const head = list[0];
-    if (head && head.active && (lsPid == null || head.lsPid === lsPid)) {
-        let dirty = false;
-        if (head.endWeekly !== weeklyPct || !head.endAt) {
-            head.endWeekly = weeklyPct;
-            head.endAt = timeStr;
-            delete head.reset;
-            head.usedWeekly = calcUsed(head.startWeekly, weeklyPct);
-            dirty = true;
-        }
-        if (syncRuns(head, key, weeklyPct, timeStr, runningAgents)) dirty = true;
-        store[key] = list.slice(0, MAX_ENTRIES);
-        if (dirty) saveStore(filePath, store);
-        return store[key];
-    }
-
-    if (head?.active) {
-        closeOpenRun(head, tr, timeStr, head.endWeekly);
-        head.active = false;
-    }
-    const newSession = {
-        lsPid: lsPid ?? null,
-        startAt: timeStr,
-        endAt: timeStr,
-        startWeekly: weeklyPct,
-        endWeekly: weeklyPct,
-        usedWeekly: 0,
-        active: true,
-    };
-    tr.prevPct = weeklyPct;
-    syncRuns(newSession, key, weeklyPct, timeStr, runningAgents);
-    list.unshift(newSession);
-    store[key] = list.slice(0, MAX_ENTRIES);
-    saveStore(filePath, store);
-    return store[key];
+    });
 }
 
-export function finalizeActiveSession(accountKey, lsPid, latestPct, timeStr) {
+export function finalizeActiveSession(accountKey, lsPid, latestPct, timeStr, source = 'desktop', { callerPid = null } = {}) {
     if (!accountKey) return [];
     const filePath = ensureHistoryFile();
     const key = keyOf(accountKey);
-    const store = readStore(filePath, key);
-    const list = Array.isArray(store[key]) ? store[key] : [];
-    const head = list[0];
-    if (!head || !head.active) return list;
-    if (lsPid != null && head.lsPid != null && head.lsPid !== lsPid) return list;
+    return withHistoryLock(filePath, () => {
+        const store = readStore(filePath, key, true);
+        if (store === null) return Array.isArray(lastGoodStore?.[key]) ? lastGoodStore[key] : [];
+        const list = Array.isArray(store[key]) ? store[key] : [];
+        const head = list.find((s) => s.active && (s.source || 'desktop') === source && (lsPid == null || s.lsPid == null || s.lsPid === lsPid))
+            || list.find((s) => s.active && (s.source || 'desktop') === source);
+        if (!head) return list;
+        if (head.lsPid != null && lsPid != null && head.lsPid !== lsPid && isPidAlive(head.lsPid)) return list;
+        if (source === 'cli' && head.lsPid != null && callerPid != null && head.lsPid !== callerPid && isPidAlive(head.lsPid)) return list;
 
-    const tr = getTracker(key);
-    const pct = typeof latestPct === 'number' && Number.isFinite(latestPct) ? latestPct : head.endWeekly;
-    closeOpenRun(head, tr, tr.idleEndAt || timeStr, pct);
+        const tr = getTracker(key, source);
+        const pct = typeof latestPct === 'number' && Number.isFinite(latestPct) ? latestPct : head.endWeekly;
+        closeOpenRun(head, tr, tr.idleEndAt || timeStr, pct);
 
-    head.active = false;
-    head.endAt = timeStr;
-    if (typeof latestPct === 'number' && Number.isFinite(latestPct)) {
-        head.endWeekly = latestPct;
-        delete head.reset;
-        head.usedWeekly = calcUsed(head.startWeekly, latestPct);
-    }
-    store[key] = list.slice(0, MAX_ENTRIES);
-    saveStore(filePath, store);
-    return store[key];
+        head.active = false;
+        head.endAt = timeStr;
+        if (typeof latestPct === 'number' && Number.isFinite(latestPct)) {
+            head.endWeekly = latestPct;
+            delete head.reset;
+        }
+        head.usedWeekly = sumRunsUsed(head);
+        store[key] = list;
+        saveStore(filePath, store);
+        return store[key];
+    });
 }

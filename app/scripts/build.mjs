@@ -65,4 +65,12 @@ fs.writeFileSync(path.join(pluginDir, 'mcp_config.json'), JSON.stringify({
     },
 }, null, 2), 'utf8');
 
+const widgetPs1 = path.join(pluginDir, 'widget', 'widget.ps1');
+if (fs.existsSync(widgetPs1)) {
+    const buf = fs.readFileSync(widgetPs1);
+    if (buf[0] !== 0xEF || buf[1] !== 0xBB || buf[2] !== 0xBF) {
+        fs.writeFileSync(widgetPs1, Buffer.concat([Buffer.from([0xEF, 0xBB, 0xBF]), buf]));
+    }
+}
+
 console.log('Built Vestormer plugin ->', pluginDir);
