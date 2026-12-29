@@ -1,5 +1,5 @@
 ﻿# Vestormer - Always-on-Top Gemini Floating Widget
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
 
 $createdNew = $false
 $mutex = New-Object System.Threading.Mutex($true, "Global\VestormerGeminiLiveMutex", [ref]$createdNew)
@@ -8,12 +8,13 @@ if (-not $createdNew) { exit 0 }
 $ErrorActionPreference = 'SilentlyContinue'
 $agyRoot = Join-Path $env:USERPROFILE ".gemini"
 $stateFile = Join-Path $agyRoot "antigravity\vestormer-state.json"
+$pidFile = Join-Path $agyRoot "antigravity\vestormer-widget.pid"
 
-$EXP_W = 428.0; $COL_W = 100.0; $TRACK_W = 400.0; $EXP_H = 36.0; $COL_H = 17.0
+$EXP_W = 428.0; $COL_W = 336.0; $TRACK_W = 400.0; $EXP_H = 36.0; $COL_H = 18.0; $BTN_EXP_H = 16.0; $BTN_REST_H = 2.0
 $VALID_LANG = @('en', 'vi')
 $I18N_STATUS = @{
-    en = @{ wt = '📅 Weekly'; ft = '⏱️ 5-Hour'; na = 'No data yet'; dep = 'Depleted'; crit = 'Very Low'; warn = 'Low'; med = 'Medium'; high = 'High'; ref = 'Refreshing...'; tip = 'Collapse / Expand'; u = @(' days',' hours',' minutes',' seconds'); noProc = 'Antigravity process not found.'; connErr = 'Local LS disconnected:' }
-    vi = @{ wt = '📅 Tuần'; ft = '⏱️ 5 Giờ'; na = 'Chưa nhận được dữ liệu'; dep = 'Cạn'; crit = 'Sắp cạn'; warn = 'Thấp'; med = 'Trung bình'; high = 'Cao'; ref = 'Đang làm mới...'; tip = 'Thu gọn / Mở rộng'; u = @(' ngày',' giờ',' phút',' giây'); noProc = 'Không tìm thấy tiến trình Antigravity đang chạy.'; connErr = 'Mất kết nối cục bộ:' }
+    en = @{ wt = '📅 Weekly'; ft = '⏱️ 5-Hour'; cw = 'Week:'; cf = '5-Hour:'; na = 'No data yet'; dep = 'Depleted'; crit = 'Very Low'; warn = 'Low'; med = 'Medium'; high = 'High'; ref = 'Refreshing...'; tip = 'Collapse / Expand'; u = @(' days',' hours',' minutes',' seconds'); noProc = 'Antigravity process not found.'; connErr = 'Local LS disconnected:' }
+    vi = @{ wt = '📅 Tuần'; ft = '⏱️ 5 Giờ'; cw = 'Tuần:'; cf = '5 Giờ:'; na = 'Chưa nhận được dữ liệu'; dep = 'Cạn'; crit = 'Sắp cạn'; warn = 'Thấp'; med = 'Trung bình'; high = 'Cao'; ref = 'Đang làm mới...'; tip = 'Thu gọn / Mở rộng'; u = @(' ngày',' giờ',' phút',' giây'); noProc = 'Không tìm thấy tiến trình Antigravity đang chạy.'; connErr = 'Mất kết nối cục bộ:' }
 }
 
 $script:lastGoodState = $null
@@ -45,15 +46,17 @@ function Read-State {
     return $s
 }
 
-function Save-State($win, [bool]$collapsed, [object]$blockedOverride = $null) {
+function Save-State($win, [bool]$collapsed, [object]$blockedOverride = $null, [object]$leftOverride = $null, [object]$topOverride = $null) {
     $tmp = "$stateFile.$PID.tmp"
     try {
         $dir = Split-Path $stateFile -Parent
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
         $cur = Read-State
         $blk = if ($null -ne $blockedOverride) { [bool]$blockedOverride } else { [bool]$cur.blocked }
+        $saveLeft = if ($null -ne $leftOverride) { [double]$leftOverride } else { [double]$win.Left }
+        $saveTop = if ($null -ne $topOverride) { [double]$topOverride } elseif ($script:isCollapsed -and $script:isHoverExpanded -and $null -ne $script:hoverAnchorTop) { [double]$script:hoverAnchorTop } else { [double]$win.Top }
         $obj = [PSCustomObject]@{
-            left = [Math]::Round($win.Left, 0); top = [Math]::Round($win.Top, 0)
+            left = [Math]::Round($saveLeft, 0); top = [Math]::Round($saveTop, 0)
             enabled = [bool]$cur.enabled; blocked = $blk; collapsed = [bool]$collapsed
             pollIntervalSec = [int]$cur.pollIntervalSec; bgOpacity = [int]$cur.bgOpacity; lang = $cur.lang
             refreshNonce = [long]$cur.refreshNonce; historyFile = $cur.historyFile
@@ -111,16 +114,21 @@ $xaml = @"
                             <Border x:Name="WeeklyBar" Background="#22C55E" HorizontalAlignment="Left" Width="0" Height="6" CornerRadius="3"/>
                         </Border>
                     </StackPanel>
-                    <StackPanel x:Name="WeeklyCollapsedPanel" Height="0" Opacity="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock x:Name="WeeklyCompactPctText" Text="--.--%" Foreground="#22C55E" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                    </StackPanel>
+                    <Grid x:Name="WeeklyCollapsedPanel" Height="0" Opacity="0" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="48"/><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="WeeklyCompactLabelText" Grid.Column="0" Text="Week:" Foreground="#CBD5E1" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="WeeklyCompactPctText" Grid.Column="1" Text="--.--%" Foreground="#22C55E" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="WeeklyCompactResetText" Grid.Column="2" Text="⏳ --" Foreground="#E2E8F0" FontSize="10.5" HorizontalAlignment="Left" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
                 </Grid>
             </Border>
 
-            <Button x:Name="ToggleCollapseBtn" HorizontalAlignment="Center" Width="56" Height="16" Margin="0,1" Cursor="Hand" ToolTip="Thu gọn / Mở rộng">
+            <Button x:Name="ToggleCollapseBtn" HorizontalAlignment="Center" Width="56" Height="16" Margin="0" Cursor="Hand" ToolTip="Thu gọn / Mở rộng">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="#01000000" Padding="4,2"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <Border Background="#01000000" Padding="4,0"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                     </ControlTemplate>
                 </Button.Template>
                 <Path x:Name="ToggleArrowPath" Data="M 1,6 L 6.5,1 L 12,6" Stroke="#F1F5F9" StrokeThickness="1.8"
@@ -150,9 +158,14 @@ $xaml = @"
                             <Border x:Name="FiveHBar" Background="#22C55E" HorizontalAlignment="Left" Width="0" Height="6" CornerRadius="3"/>
                         </Border>
                     </StackPanel>
-                    <StackPanel x:Name="FiveHCollapsedPanel" Height="0" Opacity="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock x:Name="FiveHCompactPctText" Text="--.--%" Foreground="#22C55E" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                    </StackPanel>
+                    <Grid x:Name="FiveHCollapsedPanel" Height="0" Opacity="0" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="48"/><ColumnDefinition Width="58"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="FiveHCompactLabelText" Grid.Column="0" Text="5-Hour:" Foreground="#CBD5E1" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="FiveHCompactPctText" Grid.Column="1" Text="--.--%" Foreground="#22C55E" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="FiveHCompactResetText" Grid.Column="2" Text="⏳ --" Foreground="#E2E8F0" FontSize="10.5" HorizontalAlignment="Left" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
                 </Grid>
             </Border>
         </StackPanel>
@@ -163,9 +176,9 @@ $xaml = @"
 [xml]$xmlDoc = $xaml
 $window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xmlDoc))
 $ui = @{}
-@('RootBorder','ErrorBox','ErrorText','WeeklyCard','FiveHCard','WeeklyExpandedPanel','WeeklyCollapsedPanel','WeeklyCompactPctText',
+@('RootBorder','ErrorBox','ErrorText','WeeklyCard','FiveHCard','WeeklyExpandedPanel','WeeklyCollapsedPanel','WeeklyCompactLabelText','WeeklyCompactPctText','WeeklyCompactResetText',
   'WeeklyTitleText','WeeklyBadge','WeeklyBadgeText','WeeklyPctText','WeeklyBar','WeeklyResetText','ToggleCollapseBtn','ToggleArrowPath','ToggleArrowRotate',
-  'FiveHTitleText','FiveHExpandedPanel','FiveHCollapsedPanel','FiveHCompactPctText','FiveHBadge','FiveHBadgeText','FiveHPctText','FiveHBar','FiveHResetText'
+  'FiveHTitleText','FiveHExpandedPanel','FiveHCollapsedPanel','FiveHCompactLabelText','FiveHCompactPctText','FiveHCompactResetText','FiveHBadge','FiveHBadgeText','FiveHPctText','FiveHBar','FiveHResetText'
 ) | ForEach-Object { $ui[$_] = $window.FindName($_) }
 
 $state = Read-State
@@ -182,6 +195,8 @@ function Apply-WidgetLang([string]$langCode) {
     $ui['ToggleCollapseBtn'].ToolTip = $L.tip
     $ui['WeeklyTitleText'].Text = $L.wt
     $ui['FiveHTitleText'].Text = $L.ft
+    $ui['WeeklyCompactLabelText'].Text = $L.cw
+    $ui['FiveHCompactLabelText'].Text = $L.cf
 }
 Apply-WidgetLang $script:currentLang
 
@@ -202,6 +217,7 @@ function Apply-Bg([int]$op, [bool]$collapsed) {
     $ui['RootBorder'].Background = $bc.ConvertFromString($t.rb)
     $ui['RootBorder'].BorderBrush = $bc.ConvertFromString($t.rbd)
     $ui['RootBorder'].BorderThickness = [System.Windows.Thickness]::new($t.rbt)
+    $ui['RootBorder'].Padding = if ($collapsed) { [System.Windows.Thickness]::new(8, 5, 8, 5) } else { [System.Windows.Thickness]::new(8, 7, 8, 7) }
     foreach ($card in @($ui['WeeklyCard'], $ui['FiveHCard'])) {
         $card.Background = $bc.ConvertFromString($(if ($collapsed) { '#00000000' } else { $t.cb }))
         $card.BorderBrush = $bc.ConvertFromString($(if ($collapsed) { '#00000000' } else { $t.cbd }))
@@ -210,21 +226,202 @@ function Apply-Bg([int]$op, [bool]$collapsed) {
     }
 }
 
-function Anim($target, $prop, [double]$to, [int]$ms = 220) {
+function Anim($target, $prop, [double]$to, [int]$ms = 220, [double]$from = [double]::NaN) {
     $ease = New-Object System.Windows.Media.Animation.CubicEase; $ease.EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseInOut
     $a = New-Object System.Windows.Media.Animation.DoubleAnimation
+    if (-not [double]::IsNaN($from)) { $a.From = $from }
     $a.To = $to; $a.Duration = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds($ms)); $a.EasingFunction = $ease
     $target.BeginAnimation($prop, $a)
 }
 
+function Clear-PosAnim {
+    $l = $window.Left; $t = $window.Top
+    $window.BeginAnimation([System.Windows.Window]::LeftProperty, $null)
+    $window.BeginAnimation([System.Windows.Window]::TopProperty, $null)
+    $window.Left = $l; $window.Top = $t
+}
+
+function Get-DpiScale {
+    try {
+        $src = [System.Windows.PresentationSource]::FromVisual($window)
+        if ($src -and $src.CompositionTarget) {
+            $m = $src.CompositionTarget.TransformToDevice
+            if ($m.M11 -gt 0 -and $m.M22 -gt 0) { return @{ X = [double]$m.M11; Y = [double]$m.M22 } }
+        }
+    } catch {}
+    return @{ X = 1.0; Y = 1.0 }
+}
+
+function Get-ScreenRectsPx {
+    $list = @()
+    try {
+        foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
+            $b = $s.Bounds
+            $list += @{ Left = [double]$b.Left; Top = [double]$b.Top; Right = [double]$b.Right; Bottom = [double]$b.Bottom }
+        }
+    } catch {}
+    if ($list.Count -eq 0) {
+        $vl = [double][System.Windows.SystemParameters]::VirtualScreenLeft
+        $vt = [double][System.Windows.SystemParameters]::VirtualScreenTop
+        $list += @{ Left = $vl; Top = $vt; Right = $vl + [double][System.Windows.SystemParameters]::VirtualScreenWidth; Bottom = $vt + [double][System.Windows.SystemParameters]::VirtualScreenHeight }
+    }
+    return $list
+}
+
+function Get-ScreenRectsDip {
+    $sc = Get-DpiScale
+    return @(Get-ScreenRectsPx | ForEach-Object {
+        @{ Left = $_.Left / $sc.X; Top = $_.Top / $sc.Y; Right = $_.Right / $sc.X; Bottom = $_.Bottom / $sc.Y }
+    })
+}
+
+function Test-RectInScreens([double]$x, [double]$y, [double]$w, [double]$h, $rects) {
+    $x2 = [Math]::Max($x, $x + $w - 1.0); $y2 = [Math]::Max($y, $y + $h - 1.0)
+    $cx = $x + $w / 2.0; $cy = $y + $h / 2.0
+    foreach ($pt in @(@($x,$y), @($x2,$y), @($x,$y2), @($x2,$y2), @($cx,$y), @($cx,$y2), @($x,$cy), @($x2,$cy))) {
+        $inAny = $false
+        foreach ($r in $rects) {
+            if ($pt[0] -ge $r.Left -and $pt[0] -lt $r.Right -and $pt[1] -ge $r.Top -and $pt[1] -lt $r.Bottom) { $inAny = $true; break }
+        }
+        if (-not $inAny) { return $false }
+    }
+    return $true
+}
+
+function Get-NearestScreen([double]$cx, [double]$cy, $rects) {
+    $best = $rects[0]; $bestD = [double]::PositiveInfinity
+    foreach ($r in $rects) {
+        if ($cx -ge $r.Left -and $cx -lt $r.Right -and $cy -ge $r.Top -and $cy -lt $r.Bottom) { return $r }
+        $px = [Math]::Max($r.Left, [Math]::Min($r.Right, $cx))
+        $py = [Math]::Max($r.Top, [Math]::Min($r.Bottom, $cy))
+        $d = ($cx - $px) * ($cx - $px) + ($cy - $py) * ($cy - $py)
+        if ($d -lt $bestD) { $bestD = $d; $best = $r }
+    }
+    return $best
+}
+
+function Clamp-RectToScreens([double]$x, [double]$y, [double]$w, [double]$h, $rects) {
+    if (Test-RectInScreens $x $y $w $h $rects) { return @{ X = $x; Y = $y } }
+    $scr = Get-NearestScreen ($x + $w / 2.0) ($y + $h / 2.0) $rects
+    $x1 = [Math]::Max($scr.Left, [Math]::Min([Math]::Max($scr.Left, $scr.Right - $w), $x))
+    $y1 = [Math]::Max($scr.Top, [Math]::Min([Math]::Max($scr.Top, $scr.Bottom - $h), $y))
+    if (Test-RectInScreens $x $y1 $w $h $rects) { return @{ X = $x; Y = $y1 } }
+    if (Test-RectInScreens $x1 $y $w $h $rects) { return @{ X = $x1; Y = $y } }
+    return @{ X = $x1; Y = $y1 }
+}
+
+function Clamp-DipRectToScreens([double]$x, [double]$y, [double]$w, [double]$h) {
+    return Clamp-RectToScreens $x $y $w $h (Get-ScreenRectsDip)
+}
+
+function Get-ErrExtraHeight {
+    if ($ui['ErrorBox'].Visibility -eq 'Visible' -and $ui['ErrorBox'].ActualHeight -gt 0) { return [double]$ui['ErrorBox'].ActualHeight + 4.0 }
+    return 0.0
+}
+
+function Get-TargetHeight([bool]$collapsed, [bool]$hoverOpen = $false) {
+    $op = $script:currentBgOpacity; $rbt = if ($op -le 0) { 0.0 } else { 2.0 }
+    if ($collapsed) {
+        return $rbt + 10.0 + (2.0 * $COL_H) + $(if ($hoverOpen) { $BTN_EXP_H } else { $BTN_REST_H }) + (Get-ErrExtraHeight)
+    }
+    $cardChrome = if ($op -le 0) { 0.0 } elseif ($op -ge 100) { 12.0 } else { 8.0 }
+    return $rbt + 14.0 + (2.0 * ($EXP_H + $cardChrome)) + $BTN_EXP_H + (Get-ErrExtraHeight)
+}
+
+function Test-AnchorBottom([double]$top, [double]$h, $scr) {
+    return (($scr.Bottom - ($top + $h)) -lt ($top - $scr.Top))
+}
+
+function Update-ArrowAngle([bool]$animate = $false) {
+    $curW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } elseif ($script:isCollapsed) { $COL_W } else { $EXP_W }
+    $curH = if ($window.ActualHeight -gt 0) { $window.ActualHeight } else { Get-TargetHeight $script:isCollapsed $script:isHoverExpanded }
+    $scr = Get-NearestScreen ($window.Left + $curW / 2.0) ($window.Top + $curH / 2.0) (Get-ScreenRectsDip)
+    $ab = Test-AnchorBottom $window.Top $curH $scr
+    $angle = if ($script:isCollapsed -xor $ab) { 180.0 } else { 0.0 }
+    if ($animate) {
+        Anim $ui['ToggleArrowRotate'] ([System.Windows.Media.RotateTransform]::AngleProperty) $angle 220
+    } else {
+        $ui['ToggleArrowRotate'].BeginAnimation([System.Windows.Media.RotateTransform]::AngleProperty, $null)
+        $ui['ToggleArrowRotate'].Angle = $angle
+    }
+}
+
+$script:isHoverExpanded = $false
+$script:hoverAnchorTop = $null
+$script:animUntil = [DateTime]::MinValue
+$script:dragScreenRectsPx = $null
+$script:hwndSource = $null
+$hoverLeaveTimer = New-Object System.Windows.Threading.DispatcherTimer
+$hoverLeaveTimer.Interval = [TimeSpan]::FromMilliseconds(160)
+$hoverLeaveTimer.Add_Tick({
+    $hoverLeaveTimer.Stop()
+    if ($script:isCollapsed -and -not $ui['RootBorder'].IsMouseOver) { Set-CollapsedHover $false $true }
+})
+
+function Set-CollapsedHover([bool]$show, [bool]$animate = $true, [bool]$shiftTop = $true) {
+    $btn = $ui['ToggleCollapseBtn']; $arr = $ui['ToggleArrowPath']
+    $wasHover = $script:isHoverExpanded
+    if (-not $script:isCollapsed) {
+        $script:isHoverExpanded = $false; $btn.IsHitTestVisible = $true
+        $h = $BTN_EXP_H; $o = 0.52
+    } else {
+        $script:isHoverExpanded = $show; $btn.IsHitTestVisible = $show
+        $h = if ($show) { $BTN_EXP_H } else { $BTN_REST_H }
+        $o = if ($show) { 0.72 } else { 0.0 }
+    }
+    if ($animate) {
+        Anim $btn ([System.Windows.FrameworkElement]::HeightProperty) $h 160
+        Anim $arr ([System.Windows.UIElement]::OpacityProperty) $o 140
+    } else {
+        $btn.BeginAnimation([System.Windows.FrameworkElement]::HeightProperty, $null)
+        $arr.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null)
+        $btn.Height = $h; $arr.Opacity = $o
+    }
+    if ($script:isCollapsed -and $shiftTop -and $show -ne $wasHover) {
+        $curW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } else { $COL_W }
+        $curH = Get-TargetHeight $true $wasHover
+        $targetH = Get-TargetHeight $true $show
+        $scr = Get-NearestScreen ($window.Left + $curW / 2.0) ($window.Top + $curH / 2.0) (Get-ScreenRectsDip)
+        $ab = Test-AnchorBottom $window.Top $curH $scr
+        if ($show) {
+            $script:hoverAnchorTop = $window.Top
+            $rawTop = if ($ab) { $window.Top - ($BTN_EXP_H - $BTN_REST_H) } else { $window.Top }
+        } else {
+            $rawTop = if ($null -ne $script:hoverAnchorTop) { [double]$script:hoverAnchorTop } elseif ($ab) { $window.Top + ($BTN_EXP_H - $BTN_REST_H) } else { $window.Top }
+            $script:hoverAnchorTop = $null
+        }
+        $cl = Clamp-DipRectToScreens $window.Left $rawTop $curW $targetH
+        if ([Math]::Abs($cl.Y - $window.Top) -gt 0.1) {
+            if ($animate) {
+                $script:animUntil = [DateTime]::UtcNow.AddMilliseconds(200)
+                Anim $window ([System.Windows.Window]::TopProperty) $cl.Y 160 $window.Top
+            } else {
+                Clear-PosAnim; $window.Top = $cl.Y
+            }
+        }
+    }
+}
+
 function Set-Collapse([bool]$collapse, [bool]$animate) {
-    $script:isCollapsed = $collapse
-    $vLeft = [System.Windows.SystemParameters]::VirtualScreenLeft
-    $vRight = $vLeft + [System.Windows.SystemParameters]::VirtualScreenWidth
-    $curW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } else { $window.Width }
+    $wasCollapsed = $script:isCollapsed; $wasHover = $script:isHoverExpanded
+    $script:isCollapsed = $collapse; $script:hoverAnchorTop = $null; $hoverLeaveTimer.Stop()
+    Set-CollapsedHover $false $animate $false
+    $curW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } else { if ($wasCollapsed) { $COL_W } else { $EXP_W } }
+    $curH = if ($window.ActualHeight -gt 0) { $window.ActualHeight } else { Get-TargetHeight $wasCollapsed $wasHover }
     $targetW = if ($collapse) { $COL_W } else { $EXP_W }
-    $targetLeft = [Math]::Max($vLeft, [Math]::Min($vRight - $targetW, $window.Left + ($curW - $targetW) / 2.0))
-    $angle = if ($collapse) { 180.0 } else { 0.0 }
+    $targetH = Get-TargetHeight $collapse $false
+    $rects = Get-ScreenRectsDip
+    $scr = Get-NearestScreen ($window.Left + $curW / 2.0) ($window.Top + $curH / 2.0) $rects
+    $distL = $window.Left - $scr.Left; $distR = $scr.Right - ($window.Left + $curW)
+    if ([Math]::Abs($distL - $distR) -le 40.0) { $rawLeft = $window.Left + ($curW - $targetW) / 2.0 }
+    elseif ($distR -lt $distL) { $rawLeft = $window.Left + ($curW - $targetW) }
+    else { $rawLeft = $window.Left }
+    $ab = Test-AnchorBottom $window.Top $curH $scr
+    $rawTop = if ($ab) { $window.Top + ($curH - $targetH) } else { $window.Top }
+    $cl = Clamp-RectToScreens $rawLeft $rawTop $targetW $targetH $rects
+    $targetLeft = $cl.X; $targetTop = $cl.Y
+    $angle = if ($collapse -xor $ab) { 180.0 } else { 0.0 }
+    $instantChromeDelta = if ($wasCollapsed -ne $collapse) { (if ($script:currentBgOpacity -le 0) { 4.0 } elseif ($script:currentBgOpacity -ge 100) { 28.0 } else { 20.0 }) * $(if ($collapse) { 1.0 } else { -1.0 }) } else { 0.0 }
     $pairs = @(
         @($ui['WeeklyExpandedPanel'], $(if ($collapse) { 0.0 } else { $EXP_H }), $(if ($collapse) { 0.0 } else { 1.0 })),
         @($ui['FiveHExpandedPanel'],  $(if ($collapse) { 0.0 } else { $EXP_H }), $(if ($collapse) { 0.0 } else { 1.0 })),
@@ -232,22 +429,140 @@ function Set-Collapse([bool]$collapse, [bool]$animate) {
         @($ui['FiveHCollapsedPanel'],  $(if ($collapse) { $COL_H } else { 0.0 }), $(if ($collapse) { 1.0 } else { 0.0 }))
     )
 
+    Apply-Bg $script:currentBgOpacity $collapse
     if ($animate) {
+        $script:animUntil = [DateTime]::UtcNow.AddMilliseconds(260)
         Anim $window ([System.Windows.Window]::WidthProperty) $targetW 220
-        Anim $window ([System.Windows.Window]::LeftProperty) $targetLeft 220
+        Anim $window ([System.Windows.Window]::LeftProperty) $targetLeft 220 $window.Left
+        $startTop = if ($ab) { $window.Top + $instantChromeDelta } else { $window.Top }
+        Anim $window ([System.Windows.Window]::TopProperty) $targetTop 220 $startTop
         Anim $ui['ToggleArrowRotate'] ([System.Windows.Media.RotateTransform]::AngleProperty) $angle 220
         foreach ($p in $pairs) {
             Anim $p[0] ([System.Windows.FrameworkElement]::HeightProperty) $p[1] 220
             Anim $p[0] ([System.Windows.UIElement]::OpacityProperty) $p[2] 180
         }
-        $window.Left = $targetLeft
-        Save-State $window $collapse
+        Save-State $window $collapse $null $targetLeft $targetTop
     } else {
-        $window.Width = $targetW; $ui['ToggleArrowRotate'].Angle = $angle
+        Clear-PosAnim
+        $window.Width = $targetW; $window.Left = $targetLeft; $window.Top = $targetTop
+        $ui['ToggleArrowRotate'].BeginAnimation([System.Windows.Media.RotateTransform]::AngleProperty, $null)
+        $ui['ToggleArrowRotate'].Angle = $angle
         foreach ($p in $pairs) { $p[0].Height = $p[1]; $p[0].Opacity = $p[2] }
     }
-    Apply-Bg $script:currentBgOpacity $collapse
 }
+
+if (-not ('VestormerMoveClamp' -as [type])) {
+    Add-Type -ReferencedAssemblies PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing -TypeDefinition @"
+using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using System.Windows.Interop;
+
+public static class VestormerMoveClamp {
+    private static int[] _rects;
+    public static void SetScreens(int[] flatRects) { _rects = flatRects; }
+    private static bool InAny(int px, int py, int[] r) {
+        for (int i = 0; i < r.Length; i += 4) {
+            if (px >= r[i] && px < r[i + 2] && py >= r[i + 1] && py < r[i + 3]) return true;
+        }
+        return false;
+    }
+    private static bool AllIn(int x, int y, int w, int h, int[] r) {
+        int x2 = Math.Max(x, x + w - 1), y2 = Math.Max(y, y + h - 1);
+        int cx = x + (w / 2), cy = y + (h / 2);
+        return InAny(x, y, r) && InAny(x2, y, r) && InAny(x, y2, r) && InAny(x2, y2, r)
+            && InAny(cx, y, r) && InAny(cx, y2, r) && InAny(x, cy, r) && InAny(x2, cy, r);
+    }
+    private static int[] CurrentRects() {
+        if (_rects != null && _rects.Length >= 4) return _rects;
+        Screen[] sc = Screen.AllScreens;
+        if (sc == null || sc.Length == 0) return null;
+        int[] r = new int[sc.Length * 4];
+        for (int i = 0; i < sc.Length; i++) {
+            Rectangle b = sc[i].Bounds;
+            r[i * 4] = b.Left; r[i * 4 + 1] = b.Top; r[i * 4 + 2] = b.Right; r[i * 4 + 3] = b.Bottom;
+        }
+        return r;
+    }
+    public static bool Clamp(int x, int y, int w, int h, int[] r, out int ox, out int oy) {
+        ox = x; oy = y;
+        if (r == null || r.Length < 4 || AllIn(x, y, w, h, r)) return false;
+        int cx = x + (w / 2), cy = y + (h / 2);
+        int best = 0; double bestD = double.MaxValue;
+        for (int i = 0; i < r.Length; i += 4) {
+            int qx = Math.Max(r[i], Math.Min(r[i + 2], cx));
+            int qy = Math.Max(r[i + 1], Math.Min(r[i + 3], cy));
+            double d = (double)(cx - qx) * (cx - qx) + (double)(cy - qy) * (cy - qy);
+            if (d < bestD) { bestD = d; best = i; }
+        }
+        int x1 = Math.Max(r[best], Math.Min(Math.Max(r[best], r[best + 2] - w), x));
+        int y1 = Math.Max(r[best + 1], Math.Min(Math.Max(r[best + 1], r[best + 3] - h), y));
+        if (AllIn(x, y1, w, h, r)) { ox = x; oy = y1; }
+        else if (AllIn(x1, y, w, h, r)) { ox = x1; oy = y; }
+        else { ox = x1; oy = y1; }
+        return ox != x || oy != y;
+    }
+    public static IntPtr HookProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) {
+        if (msg == 0x0216 && lParam != IntPtr.Zero) {
+            int l = Marshal.ReadInt32(lParam, 0);
+            int t = Marshal.ReadInt32(lParam, 4);
+            int rr = Marshal.ReadInt32(lParam, 8);
+            int b = Marshal.ReadInt32(lParam, 12);
+            int w = rr - l, h = b - t;
+            int ox, oy;
+            if (w > 0 && h > 0 && Clamp(l, t, w, h, CurrentRects(), out ox, out oy)) {
+                Marshal.WriteInt32(lParam, 0, ox);
+                Marshal.WriteInt32(lParam, 4, oy);
+                Marshal.WriteInt32(lParam, 8, ox + w);
+                Marshal.WriteInt32(lParam, 12, oy + h);
+                handled = true;
+                return new IntPtr(1);
+            }
+        }
+        return IntPtr.Zero;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+    [DllImport("user32.dll", CharSet = CharSet.Auto)] private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder s, int max);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    private static bool Overlaps(RECT a, RECT b) {
+        return a.Left < b.Right && a.Right > b.Left && a.Top < b.Bottom && a.Bottom > b.Top;
+    }
+    public static bool EnsureAboveTaskbar(IntPtr hwnd) {
+        if (hwnd == IntPtr.Zero) return false;
+        RECT wr;
+        if (!GetWindowRect(hwnd, out wr)) return false;
+        System.Text.StringBuilder sb = new System.Text.StringBuilder(64);
+        IntPtr targetTray = IntPtr.Zero;
+        IntPtr cur = GetWindow(hwnd, 3);
+        int guard = 0;
+        while (cur != IntPtr.Zero && guard++ < 512) {
+            if (IsWindowVisible(cur)) {
+                sb.Length = 0;
+                if (GetClassName(cur, sb, sb.Capacity) > 0) {
+                    string cls = sb.ToString();
+                    if (cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd") {
+                        RECT tr;
+                        if (GetWindowRect(cur, out tr) && Overlaps(wr, tr)) targetTray = cur;
+                    }
+                }
+            }
+            cur = GetWindow(cur, 3);
+        }
+        if (targetTray == IntPtr.Zero) return false;
+        IntPtr above = GetWindow(targetTray, 3);
+        IntPtr insertAfter = (above != IntPtr.Zero && above != hwnd) ? above : new IntPtr(-1);
+        return SetWindowPos(hwnd, insertAfter, 0, 0, 0, 0, 0x0013);
+    }
+    public static HwndSourceHook CreateHook() { return new HwndSourceHook(HookProc); }
+}
+"@
+}
+$script:wndHook = [VestormerMoveClamp]::CreateHook()
 
 Set-Collapse $script:isCollapsed $false
 $wa = [System.Windows.SystemParameters]::WorkArea
@@ -260,14 +575,58 @@ $window.Left = if ([double]::IsNaN($state.left) -or $state.left -lt $vLeft -or $
 $window.Top = if ($state.top -lt $vTop -or $state.top -gt ($vBottom - 40)) { $wa.Top + 14 } else { $state.top }
 
 $ui['ToggleCollapseBtn'].Add_PreviewMouseLeftButtonDown({ $_.Handled = $true; Set-Collapse (-not $script:isCollapsed) $true })
-$ui['ToggleCollapseBtn'].Add_MouseEnter({ Anim $ui['ToggleArrowPath'] ([System.Windows.UIElement]::OpacityProperty) 1.0 120 })
-$ui['ToggleCollapseBtn'].Add_MouseLeave({ Anim $ui['ToggleArrowPath'] ([System.Windows.UIElement]::OpacityProperty) 0.52 180 })
+$ui['ToggleCollapseBtn'].Add_MouseEnter({ if (-not $script:isCollapsed -or $script:isHoverExpanded) { Anim $ui['ToggleArrowPath'] ([System.Windows.UIElement]::OpacityProperty) 1.0 120 } })
+$ui['ToggleCollapseBtn'].Add_MouseLeave({
+    if (-not $script:isCollapsed) { Anim $ui['ToggleArrowPath'] ([System.Windows.UIElement]::OpacityProperty) 0.52 180 }
+    elseif ($script:isHoverExpanded) { Anim $ui['ToggleArrowPath'] ([System.Windows.UIElement]::OpacityProperty) 0.72 180 }
+})
+$ui['RootBorder'].Add_MouseEnter({
+    $hoverLeaveTimer.Stop()
+    if ($script:isCollapsed -and -not $script:isHoverExpanded) { Set-CollapsedHover $true $true }
+})
+$ui['RootBorder'].Add_MouseLeave({
+    if ($script:isCollapsed) { $hoverLeaveTimer.Stop(); $hoverLeaveTimer.Start() }
+})
 $ui['RootBorder'].Add_MouseLeftButtonDown({
     if ($_.ChangedButton -eq 'Left') {
+        $hoverLeaveTimer.Stop()
+        Clear-PosAnim
+        $script:dragScreenRectsPx = Get-ScreenRectsPx
+        $flat = [int[]]($script:dragScreenRectsPx | ForEach-Object { [int]$_.Left; [int]$_.Top; [int]$_.Right; [int]$_.Bottom })
+        [VestormerMoveClamp]::SetScreens($flat)
         try {
-            $curLeft = $window.Left; $window.BeginAnimation([System.Windows.Window]::LeftProperty, $null); $window.Left = $curLeft
-            $window.DragMove(); Save-State $window $script:isCollapsed
-        } catch {}
+            $window.DragMove()
+        } catch {} finally {
+            [VestormerMoveClamp]::SetScreens($null)
+            $script:dragScreenRectsPx = $null
+        }
+        $curW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } elseif ($script:isCollapsed) { $COL_W } else { $EXP_W }
+        $curH = if ($window.ActualHeight -gt 0) { $window.ActualHeight } else { Get-TargetHeight $script:isCollapsed $script:isHoverExpanded }
+        $cl = Clamp-DipRectToScreens $window.Left $window.Top $curW $curH
+        if ([Math]::Abs($cl.X - $window.Left) -gt 0.5 -or [Math]::Abs($cl.Y - $window.Top) -gt 0.5) {
+            $window.Left = $cl.X; $window.Top = $cl.Y
+        }
+        if ($script:isCollapsed -and $script:isHoverExpanded) {
+            $scr = Get-NearestScreen ($window.Left + $curW / 2.0) ($window.Top + $curH / 2.0) (Get-ScreenRectsDip)
+            $script:hoverAnchorTop = if (Test-AnchorBottom $window.Top $curH $scr) { $window.Top + ($BTN_EXP_H - $BTN_REST_H) } else { $window.Top }
+        }
+        Update-ArrowAngle $false
+        if ($script:hwndSource) { [void][VestormerMoveClamp]::EnsureAboveTaskbar($script:hwndSource.Handle) }
+        Save-State $window $script:isCollapsed
+    }
+})
+
+$window.Add_SourceInitialized({
+    $script:hwndSource = [System.Windows.Interop.HwndSource]::FromVisual($window)
+    if ($script:hwndSource -and $script:wndHook) { $script:hwndSource.AddHook($script:wndHook) }
+})
+
+$window.Add_SizeChanged({
+    if ([DateTime]::UtcNow -ge $script:animUntil -and $window.ActualWidth -gt 0 -and $window.ActualHeight -gt 0) {
+        $cl = Clamp-DipRectToScreens $window.Left $window.Top $window.ActualWidth $window.ActualHeight
+        if ([Math]::Abs($cl.X - $window.Left) -gt 0.5 -or [Math]::Abs($cl.Y - $window.Top) -gt 0.5) {
+            Clear-PosAnim; $window.Left = $cl.X; $window.Top = $cl.Y
+        }
     }
 })
 
@@ -277,6 +636,13 @@ $fetchScript = {
     $sync.Fetching = $true
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $listenPorts = @{}
+        try {
+            foreach ($lep in [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()) {
+                $listenPorts[[int]$lep.Port] = $true
+            }
+        } catch {}
+        $loopbackBase = ('http' + '://') + (('127','0','0','1') -join '.')
         $toRow = {
             param($w)
             if ($w -and $w.available) {
@@ -284,7 +650,9 @@ $fetchScript = {
             }
         }
         $bridgePoll = $null
-        try { $bridgePoll = Invoke-RestMethod -Uri "http://127.0.0.1:4415/api/poll" -TimeoutSec 6 -ErrorAction Stop } catch {}
+        if ($listenPorts.ContainsKey(4415)) {
+            try { $bridgePoll = Invoke-RestMethod -Uri "${loopbackBase}:4415/api/poll" -TimeoutSec 4 -ErrorAction Stop } catch {}
+        }
         if ($null -ne $bridgePoll) {
             if (-not $bridgePoll.connected) {
                 if ($bridgePoll.errorCode -eq "NO_PROCESS") { throw "ERR_NO_PROC" }
@@ -301,13 +669,17 @@ $fetchScript = {
         $alive = @{}; Get-Process -ErrorAction SilentlyContinue | ForEach-Object { $alive[$_.Id] = $true }
         $hubs = @(
             (Get-ChildItem -Path (Join-Path $agyRootPath "antigravity\daemon") -Filter "hub_*.json" -ErrorAction SilentlyContinue),
-            (Get-ChildItem -Path (Join-Path $agyRootPath "antigravity-cli\daemon") -Filter "cli_*.json" -ErrorAction SilentlyContinue)
-        ) | ForEach-Object { $_ } | Where-Object { $_ } | Sort-Object LastWriteTime -Descending | Select-Object -First 12
+            (Get-ChildItem -Path (Join-Path $agyRootPath "antigravity-cli\daemon") -Filter "cli_*.json" -ErrorAction SilentlyContinue),
+            (Get-ChildItem -Path (Join-Path $agyRootPath "antigravity-cli\daemon") -Filter "hub_*.json" -ErrorAction SilentlyContinue)
+        ) | ForEach-Object { $_ } | Where-Object { $_ } | Sort-Object LastWriteTime -Descending
         $candidates = @()
         foreach ($h in $hubs) {
             try {
                 $info = Get-Content $h.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-                if ($info.httpPort -and $info.csrfToken -and $info.pid -and $alive.ContainsKey([int]$info.pid)) { $candidates += $info }
+                if ($info.httpPort -and $info.csrfToken -and $info.pid -and $alive.ContainsKey([int]$info.pid) -and $listenPorts.ContainsKey([int]$info.httpPort)) {
+                    $candidates += $info
+                    if ($candidates.Count -ge 8) { break }
+                }
             } catch {}
         }
         if ($candidates.Count -eq 0) { throw "ERR_NO_PROC" }
@@ -316,7 +688,7 @@ $fetchScript = {
         foreach ($ep in $candidates) {
             try {
                 $hdr = @{ "Content-Type" = "application/json"; "x-codeium-csrf-token" = "$($ep.csrfToken)" }
-                $summary = Invoke-RestMethod -Uri "http://127.0.0.1:$($ep.httpPort)/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary" -Method Post -Headers $hdr -Body '{"forceRefresh":true}' -TimeoutSec 5
+                $summary = Invoke-RestMethod -Uri "${loopbackBase}:$($ep.httpPort)/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary" -Method Post -Headers $hdr -Body '{"forceRefresh":true}' -TimeoutSec 5
                 break
             } catch { $lastErr = $_.Exception.Message }
         }
@@ -379,6 +751,7 @@ function Render-Row($win, $prefix) {
             $ui["$($prefix)BadgeText"].Text = $L.na; $ui["$($prefix)BadgeText"].Foreground = $gb; $ui["$($prefix)Badge"].BorderBrush = $gb
             Anim $ui["$($prefix)Bar"] ([System.Windows.FrameworkElement]::WidthProperty) 0.0 180
             $ui["$($prefix)ResetText"].Text = "⏳ --"
+            $ui["$($prefix)CompactResetText"].Text = "⏳ --"
         }
         return
     }
@@ -398,6 +771,7 @@ function Render-Row($win, $prefix) {
     }
     $cd = "⏳ " + (Format-Countdown $win.ResetIso)
     if ($ui["$($prefix)ResetText"].Text -ne $cd) { $ui["$($prefix)ResetText"].Text = $cd }
+    if ($ui["$($prefix)CompactResetText"].Text -ne $cd) { $ui["$($prefix)CompactResetText"].Text = $cd }
 }
 
 $pollTimer = New-Object System.Windows.Threading.DispatcherTimer
@@ -428,6 +802,7 @@ $uiTimer.Add_Tick({
     if ($sh.bgOpacity -ne $script:currentBgOpacity) { $script:currentBgOpacity = $sh.bgOpacity; Apply-Bg $script:currentBgOpacity $script:isCollapsed }
     if ($sh.pollIntervalSec -ne $script:currentPollSec) { $script:currentPollSec = $sh.pollIntervalSec; $pollTimer.Interval = [TimeSpan]::FromSeconds($script:currentPollSec); Start-Fetch }
     if ($sh.refreshNonce -ne $script:lastRefreshNonce) { $script:lastRefreshNonce = $sh.refreshNonce; Start-Fetch }
+    if ($script:hwndSource) { [void][VestormerMoveClamp]::EnsureAboveTaskbar($script:hwndSource.Handle) }
 
     if ($syncHash.LastError) {
         $L = $I18N_STATUS[$script:currentLang]
@@ -445,9 +820,33 @@ $uiTimer.Add_Tick({
     }
 })
 
-$window.Add_Loaded({ Apply-Bg $script:currentBgOpacity $script:isCollapsed; Start-Fetch; $uiTimer.Start(); $pollTimer.Start() })
+$window.Add_Loaded({
+    try {
+        $pidDir = Split-Path $pidFile -Parent
+        if (-not (Test-Path $pidDir)) { New-Item -ItemType Directory -Path $pidDir -Force | Out-Null }
+        [System.IO.File]::WriteAllText($pidFile, "$PID", (New-Object System.Text.UTF8Encoding($false)))
+    } catch {}
+    Apply-Bg $script:currentBgOpacity $script:isCollapsed
+    $initW = if ($window.ActualWidth -gt 0) { $window.ActualWidth } elseif ($script:isCollapsed) { $COL_W } else { $EXP_W }
+    $initH = if ($window.ActualHeight -gt 0) { $window.ActualHeight } else { Get-TargetHeight $script:isCollapsed $false }
+    $wa0 = [System.Windows.SystemParameters]::WorkArea
+    $rawL = if ([double]::IsNaN($state.left)) { $wa0.Right - $initW - 16 } else { [double]$state.left }
+    $rawT = if ([double]::IsNaN($state.left)) { $wa0.Top + 14 } else { [double]$state.top }
+    $cl0 = Clamp-DipRectToScreens $rawL $rawT $initW $initH
+    $window.Left = $cl0.X; $window.Top = $cl0.Y
+    Update-ArrowAngle $false
+    if ($script:hwndSource) { [void][VestormerMoveClamp]::EnsureAboveTaskbar($script:hwndSource.Handle) }
+    Start-Fetch; $uiTimer.Start(); $pollTimer.Start()
+})
 $window.Add_Closed({
-    $uiTimer.Stop(); $pollTimer.Stop()
+    $hoverLeaveTimer.Stop(); $uiTimer.Stop(); $pollTimer.Stop()
+    try { if ($script:hwndSource -and $script:wndHook) { $script:hwndSource.RemoveHook($script:wndHook); $script:hwndSource = $null } } catch {}
+    try {
+        if ((Test-Path $pidFile) -and (Get-Content -LiteralPath $pidFile -Raw -ErrorAction Stop).Trim() -eq "$PID") {
+            Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
+        }
+    } catch {}
+    try { if ($null -ne $script:activePs) { $script:activePs.Stop(); $script:activePs.Dispose() } } catch {}
     try { $runspacePool.Close(); $runspacePool.Dispose() } catch {}
     try { $mutex.ReleaseMutex(); $mutex.Dispose() } catch {}
 })

@@ -1,6 +1,6 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
 
-const app = new App({ name: 'Vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0' }, {});
+const app = new App({ name: 'Vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.1.0' }, {});
 const params = new URLSearchParams(location.search);
 const isEmbedCliControl = params.get('embed') === 'cli-control';
 const isGalaxyBackdrop = params.get('backdrop') === 'galaxy-glass';

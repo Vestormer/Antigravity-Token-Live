@@ -13,11 +13,12 @@ A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-
 > 🎬 **[Watch Interactive Galaxy Video Guides](https://vestormer.github.io/Antigravity-Token-Live/)** &nbsp;·&nbsp; 📦 **[Download Latest Release (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/releases/latest)**
 
 > [!WARNING]
-> **What's New in `v2.0.0` (Dec 26, 2026) — Multi-Source Support, Plugin Slot & Clean Release:**
-> - **Simultaneous `DES`, `IDE` & `CLI` Support (`v2.0.0`):** Supports Antigravity Desktop (`DES`), Antigravity IDE (`IDE`), and Antigravity CLI (`CLI`)—auto-locks `lockedPid` to the parent process, displays color-coded `DES` / `IDE` / `CLI` badges, and adds an `All / CLI / IDE / DES` source filter bar.
-> - **Plugin Slot with `Antigravity CLI Control`:** Auto-registers/unregisters in `~/.gemini/antigravity/cli-control-plugins.json` and runs a lightweight local background HTTP daemon (`127.0.0.1:4415`, auto-switches port when busy) to embed the full Token Live UI into `Antigravity CLI Control` (full `CLI / IDE / DES` history remains viewable even when Desktop/IDE is closed).
-> - **Safe Multi-Process `History.json` Sync:** Uses exclusive file lock `History.json.lock` (`wx`, auto-cleans stale locks > 5s) + atomic writes, `fresherPct` to prevent double-counting `%`, dead-session auto-close (`isPidAlive`), and a cap of max `100` sessions/account (preserving active sessions).
-> - **Upgraded Installer/Uninstaller & Clean Release Package:** Release `.zip` ships with just 4 top-level items (`Install.cmd`, `Uninstall.cmd`, `app/`, `History.json`); supports `Antigravity IDE.exe` fallback (`ELECTRON_RUN_AS_NODE=1`) when Node.js is absent; `Uninstall.cmd` stops the IDE fallback + background HTTP daemon cleanly, removes the plugin entry from `cli-control-plugins.json`, and preserves `History.json`. Bilingual EN/VI MCP summaries are also supported.
+> **What's New in `v2.1.0` (Dec 29, 2026) — CLI Popup Recovery, Bilingual Compact Hover & Taskbar Z-Order:**
+> - **CLI Hub Discovery & Auto-Recovery:** Scans both `cli_*.json` and `hub_*.json` inside `~/.gemini/antigravity-cli/daemon` (verifying alive PID + open local TCP port to avoid Windows PID reuse), skips non-listening bridge ports immediately without timeout delay, tracks the widget via `vestormer-widget.pid` (`process.kill(pid, 0)` + `8s` cooldown) to automatically relaunch after account switches or manual Refresh, and resets stale `lockedPid` / `cachedEndpoint` in `quota.mjs`.
+> - **Auto-Hiding Compact Mode (Bilingual EN/VI):** Hides the collapse arrow (`2px`, `Opacity = 0`) and tightens row spacing when collapsed; reveals the arrow on hover (`160ms` leave delay). Shows full `Week:` / `5-Hour:` (`Tuần:` / `5 Giờ:`) labels, percentages, and full reset countdowns (`$COL_W = 336`).
+> - **Multi-Monitor Edge Clamp & 2D Collapse Anchoring:** Adds CLR-backed `WM_MOVING` clamp (`VestormerMoveClamp`, DPI-aware, L-shape multi-monitor safe) so the widget stays inside screen bounds, plus bidirectional edge anchoring (bottom anchors bottom edge & collapses downward; top anchors top edge & collapses upward; left/right/center anchored horizontally).
+> - **Stay Above Windows Taskbar:** Checks `GW_HWNDPREV` against overlapping `Shell_TrayWnd` / `Shell_SecondaryTrayWnd` and re-raises without stealing focus (`SWP_NOACTIVATE`), keeping windows above the taskbar intact.
+> - **Previous `v2.0.0` Highlights:** Simultaneous `DES`, `IDE` & `CLI` support, `Antigravity CLI Control` plugin slot (`127.0.0.1:4415`), safe multi-process `History.json` sync, and clean 4-item release package with `Antigravity IDE.exe` fallback.
 > - **Note:** When running Desktop & IDE side by side with 2 different Google accounts, each Side Pane locks to its own session, while the floating Popup follows the most recently active session.
 
 > [!IMPORTANT]
@@ -75,7 +76,7 @@ A lightweight, 100% local **Antigravity 2.0 UI Plugin (MCP App)** + **Always-on-
 
 No `npm install` or manual configuration required for end users:
 
-1. Download **`Antigravity-Token-Live-v2.0.0.zip`** from **Releases** and extract it (contains 4 clean items: `Install.cmd`, `Uninstall.cmd`, `app/`, and `History.json`).
+1. Download **`Antigravity-Token-Live-v2.1.0.zip`** from **Releases** and extract it (contains 4 clean items: `Install.cmd`, `Uninstall.cmd`, `app/`, and `History.json`).
 2. Double-click **`Install.cmd`**. *(If Windows prompts a Security Warning, see [FAQ & Troubleshooting](#-faq--troubleshooting) below.)*
 3. Open **Antigravity**:
    - The floating widget launches automatically.
@@ -88,7 +89,7 @@ To remove the plugin completely (while keeping `History.json`), double-click **`
 ## 🔒 Security & Privacy
 
 - **100% Local-Only (`127.0.0.1`):**
-  - Auto-discovers the local Antigravity daemon from `~/.gemini/antigravity/daemon/hub_*.json` (prioritizing alive PIDs) and queries only local endpoints (`RetrieveUserQuotaSummary` with `{"forceRefresh": true}`, `GetUserStatus`, and `ConversationService/ListConversations`).
+  - Auto-discovers the local Antigravity daemon from `~/.gemini/antigravity/daemon/hub_*.json` and `~/.gemini/antigravity-cli/daemon/{cli_,hub_}*.json` (verifying alive PIDs and listening local ports) and queries only local endpoints (`RetrieveUserQuotaSummary` with `{"forceRefresh": true}`, `GetUserStatus`, and `ConversationService/ListConversations`).
   - Reads only the tail of local `transcript.jsonl` to extract a 6-word prompt preview for `History.json`. Zero external server requests, zero AI tokens consumed, zero analytics, zero telemetry.
 - **Zero Raw Email Storage (SHA-256 Anonymization):**
   - Your account email is hashed locally using **SHA-256 (first 12 hex characters)** purely as an internal `accountKey` to separate session history per account.

@@ -19,13 +19,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://vestormer/app.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const STATE_FILE = path.join(os.homedir(), '.gemini', 'antigravity', 'vestormer-state.json');
+const WIDGET_PID_FILE = path.join(os.homedir(), '.gemini', 'antigravity', 'vestormer-widget.pid');
 const VALID_POLL = [1, 2, 5, 10, 30];
 const VALID_LANG = ['en', 'vi'];
 
 let lastAccountKey = null;
 let lastLsPid = null;
 let lastWeeklyPct = null;
-let widgetLaunched = false;
+let lastWidgetLaunchAt = 0;
 let retryTimer = null;
 let finalized = false;
 let lastClientPollAt = 0;
@@ -122,6 +123,28 @@ function launchWidget() {
     } catch { /* ignore */ }
 }
 
+function isWidgetRunning() {
+    try {
+        const pid = Number(fs.readFileSync(WIDGET_PID_FILE, 'utf8').trim());
+        if (!Number.isInteger(pid) || pid <= 0) return false;
+        process.kill(pid, 0);
+        return true;
+    } catch (err) {
+        return err?.code === 'EPERM';
+    }
+}
+
+function ensureWidget({ force = false } = {}) {
+    if (process.platform !== 'win32') return;
+    const now = Date.now();
+    if (!force) {
+        if (isWidgetRunning()) return;
+        if (now - lastWidgetLaunchAt < 8000) return;
+    }
+    lastWidgetLaunchAt = now;
+    launchWidget();
+}
+
 function setRetryLoop(active) {
     if (active && !retryTimer) {
         retryTimer = setInterval(async () => {
@@ -152,16 +175,8 @@ function processQuota(data) {
     const blocked = Boolean(data.requiresPro);
     if (st.blocked !== blocked) writeState({ blocked });
     setRetryLoop(blocked);
-    if (blocked) {
-        widgetLaunched = false;
-        return [];
-    }
-    if (st.blocked) widgetLaunched = false;
-    if (!st.enabled) widgetLaunched = false;
-    if (st.enabled && !widgetLaunched) {
-        widgetLaunched = true;
-        launchWidget();
-    }
+    if (blocked) return [];
+    if (st.enabled) ensureWidget();
 
     const wPct = data.windows?.weekly?.available ? data.windows.weekly.remainingPercentage : null;
     if (typeof wPct === 'number') {
@@ -189,6 +204,7 @@ async function getQuotaPayload({ allowCache = false } = {}) {
     const st = readState();
     const popup = buildPopup(st);
     if (allowCache && lastSafeData) {
+        if (st.enabled && !st.blocked) ensureWidget();
         return { ...lastSafeData, fromCache: true, popup, history: getHistoryList(lastAccountKey) };
     }
     try {
@@ -229,7 +245,7 @@ function formatSummary(data) {
     ].join('\n');
 }
 
-const server = new Server({ name: 'vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0' }, { capabilities: { tools: {}, resources: {} } });
+const server = new Server({ name: 'vestormer', version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.1.0' }, { capabilities: { tools: {}, resources: {} } });
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     resources: [{ uri: APP_URI, name: 'Antigravity Token Live', mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }],
@@ -296,10 +312,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         if (typeof args?.lang === 'string') patch.lang = args.lang;
         if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
         const popup = writeState(patch);
-        if (!popup.enabled) widgetLaunched = false;
-        else if (!cur.blocked && (!cur.enabled || !widgetLaunched)) {
-            widgetLaunched = true;
-            launchWidget();
+        if (popup.enabled && !cur.blocked) {
+            ensureWidget({ force: !cur.enabled || args?.forceRefresh === true });
         }
         return { content: [{ type: 'text', text: JSON.stringify(popup) }], structuredContent: { popup } };
     }
@@ -346,10 +360,11 @@ if (process.argv.includes('--http-daemon')) {
     await startHttpDaemon({
         readState,
         writeState,
+        ensureWidget,
         launchWidget,
         appHtmlPath: path.join(__dirname, 'app.html'),
         logoPath: path.join(__dirname, '..', 'assets', 'logo.png'),
-        version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0',
+        version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.1.0',
     });
 } else {
     await server.connect(new StdioServerTransport());

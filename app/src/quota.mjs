@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
+import net from 'net';
 import os from 'os';
 import path from 'path';
 
@@ -110,6 +111,16 @@ function hashAccount(email) {
     return clean ? crypto.createHash('sha256').update(clean).digest('hex').slice(0, 12) : null;
 }
 
+const LOOPBACK = ['127', '0', '0', '1'].join('.');
+
+function isLocalPortOpen(port, timeoutMs = 250) {
+    return new Promise((resolve) => {
+        const sock = net.connect({ host: LOOPBACK, port, timeout: timeoutMs }, () => { sock.destroy(); resolve(true); });
+        sock.on('timeout', () => { sock.destroy(); resolve(false); });
+        sock.on('error', () => resolve(false));
+    });
+}
+
 function isPidAlive(pid) {
     if (typeof pid !== 'number' || pid <= 0) return false;
     try {
@@ -130,6 +141,8 @@ function rootsForSource(appSource) {
 }
 
 export async function discoverEndpoints(preferredPid = process.ppid, appSource = null) {
+    if (lockedPid && !isPidAlive(lockedPid)) lockedPid = null;
+    if (cachedEndpoint && !isPidAlive(cachedEndpoint.pid)) cachedEndpoint = null;
     const roots = rootsForSource(appSource);
     const allowedTags = new Set(roots.map((r) => r.tag));
     const cacheOk = cachedEndpoint && allowedTags.has(cachedEndpoint.tag) && isPidAlive(cachedEndpoint.pid);
@@ -144,14 +157,18 @@ export async function discoverEndpoints(preferredPid = process.ppid, appSource =
                     const [st, raw] = await Promise.all([fs.stat(full), fs.readFile(full, 'utf8')]);
                     const data = JSON.parse(raw);
                     return data?.httpPort && data?.csrfToken
-                        ? { address: `127.0.0.1:${data.httpPort}`, csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs, tag, isCliFile: /^cli_/i.test(name) }
+                        ? { address: `${LOOPBACK}:${data.httpPort}`, httpPort: Number(data.httpPort), csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs, tag, isCliFile: /^cli_/i.test(name) }
                         : null;
                 } catch {
                     return null;
                 }
             }));
         }))).flat();
-        const valid = metas.filter((x) => x && x.alive).sort((a, b) => (appSource === 'cli' ? Number(Boolean(b.isCliFile)) - Number(Boolean(a.isCliFile)) : 0) || (b.mtime - a.mtime));
+        const aliveMetas = metas.filter((x) => x && x.alive && x.httpPort > 0);
+        const openFlags = await Promise.all(aliveMetas.map((x) => isLocalPortOpen(x.httpPort)));
+        const valid = aliveMetas
+            .filter((_, idx) => openFlags[idx])
+            .sort((a, b) => (appSource === 'cli' ? Number(Boolean(b.isCliFile)) - Number(Boolean(a.isCliFile)) : 0) || (b.mtime - a.mtime));
         const own = appSource === 'cli' ? [] : valid.filter((x) => preferredPid > 0 && x.pid === preferredPid);
         if (own.length > 0) lockedPid = preferredPid;
         if (lockedPid && lockedPid === preferredPid) {

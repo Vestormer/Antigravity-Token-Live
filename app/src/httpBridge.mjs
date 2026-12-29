@@ -22,7 +22,6 @@ const CSP_FRAME = `frame-ancestors 'self' ${[4411, 4412].flatMap((p) => [HOST, '
 let weStartedCliServer = false;
 let cliBootPromise = null;
 let cliWatchTimer = null;
-let popupLaunchedOnce = false;
 
 function isPortOpen(port) {
     return new Promise((resolve) => {
@@ -139,7 +138,8 @@ const listenOnPort = (server, port) => new Promise((resolve, reject) => {
     server.listen(port, HOST);
 });
 
-export async function startHttpDaemon({ readState, writeState, launchWidget, appHtmlPath, logoPath, version }) {
+export async function startHttpDaemon({ readState, writeState, ensureWidget, launchWidget, appHtmlPath, logoPath, version }) {
+    const triggerWidget = ensureWidget || (() => launchWidget?.());
     let boundPort = null;
     const server = http.createServer(async (req, res) => {
         const pathname = (req.url || '/').split('?')[0];
@@ -175,8 +175,7 @@ export async function startHttpDaemon({ readState, writeState, launchWidget, app
             if (data?.connected) {
                 const blocked = Boolean(data.requiresPro);
                 if (st.blocked !== blocked) { writeState({ blocked }); st = readState(); }
-                if (!blocked && st.enabled && !popupLaunchedOnce) { popupLaunchedOnce = true; launchWidget(); }
-                else if (blocked || !st.enabled) { popupLaunchedOnce = false; }
+                if (!blocked && st.enabled) triggerWidget();
             }
             const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
             const { accountKey, runningAgents: _, ...safeData } = data || fallback;
@@ -196,8 +195,7 @@ export async function startHttpDaemon({ readState, writeState, launchWidget, app
                 if (typeof args?.lang === 'string') patch.lang = args.lang;
                 if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
                 const popup = writeState(patch);
-                if (!popup.enabled) popupLaunchedOnce = false;
-                else if (!cur.blocked && (!cur.enabled || !popupLaunchedOnce)) { popupLaunchedOnce = true; launchWidget(); }
+                if (popup.enabled && !cur.blocked) triggerWidget({ force: !cur.enabled || args?.forceRefresh === true });
                 return sendJson(res, 200, { popup });
             } catch (err) {
                 return sendJson(res, err?.status || 400, { error: err?.message || 'Bad request' });
@@ -222,8 +220,7 @@ export async function startHttpDaemon({ readState, writeState, launchWidget, app
     upsertPluginRegistry(boundPort);
     const initSt = readState();
     if (initSt.enabled && !initSt.blocked && (await isCliControlUp())) {
-        popupLaunchedOnce = true;
-        launchWidget();
+        triggerWidget();
         void ensureCliServer();
     }
 

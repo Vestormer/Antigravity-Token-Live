@@ -13,11 +13,12 @@ Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-To
 > 🎬 **[Xem Hướng Dẫn Video Tương Tác (Galaxy Showcase)](https://vestormer.github.io/Antigravity-Token-Live/?lang=vi)** &nbsp;·&nbsp; 📦 **[Tải Bản Phát Hành Mới Nhất (.zip)](https://github.com/Vestormer/Antigravity-Token-Live/releases/latest)**
 
 > [!WARNING]
-> **Cập Nhật Mới `v2.0.0` (26/12/2026) — Hỗ Trợ Đa Nguồn, Khe Plugin & Đóng Gói Gọn:**
-> - **Hỗ trợ đồng thời `DES`, `IDE` & `CLI` (`v2.0.0`):** Hỗ trợ Antigravity Desktop (`DES`), Antigravity IDE (`IDE`) & Antigravity CLI (`CLI`); tự khóa `lockedPid` theo tiến trình cha, hiển thị badge màu phân biệt `DES` / `IDE` / `CLI` kèm thanh lọc nguồn `Tất cả / CLI / IDE / DES`.
-> - **Tích hợp Khe Plugin với `Antigravity CLI Control`:** Tự đăng ký/gỡ bỏ trong `~/.gemini/antigravity/cli-control-plugins.json`, chạy HTTP daemon nền nhẹ cục bộ (`127.0.0.1:4415`, tự đổi cổng khi bận) cho phép nhúng trọn giao diện Token Live vào `Antigravity CLI Control` (kể cả khi chưa mở Desktop/IDE vẫn xem đủ lịch sử `CLI / IDE / DES`).
-> - **Đồng bộ đa tiến trình an toàn cho `History.json`:** Khóa tệp độc quyền `History.json.lock` (`wx`, tự dọn stale lock > 5s) + ghi nguyên tử, cơ chế `fresherPct` chống tính đúp `%`, tự chốt phiên chết (`isPidAlive`), và giới hạn gọn tối đa `100` phiên/tài khoản (bảo toàn phiên đang hoạt động).
-> - **Bộ cài/gỡ nâng cấp & Đóng gói phát hành gọn:** Bản phát hành `.zip` ngoài cùng chỉ gồm đúng 4 mục (`Install.cmd`, `Uninstall.cmd`, `app/`, `History.json`); hỗ trợ fallback `Antigravity IDE.exe` (`ELECTRON_RUN_AS_NODE=1`) khi máy không có Node.js; `Uninstall.cmd` dừng sạch tiến trình IDE fallback + HTTP daemon nền, gỡ mục plugin khỏi `cli-control-plugins.json` và giữ nguyên `History.json`. Hỗ trợ tóm tắt MCP song ngữ Anh – Việt.
+> **Cập Nhật Mới `v2.1.0` (29/12/2026) — Khôi Phục Popup CLI, Thu Gọn Song Ngữ & Giữ Trên Taskbar:**
+> - **Nhận diện daemon CLI Hub & tự khôi phục:** Quét đủ cả `cli_*.json` và `hub_*.json` trong `~/.gemini/antigravity-cli/daemon` (lọc đồng thời PID sống + cổng TCP đang lắng nghe để tránh trùng PID Windows), bỏ qua tức thì cổng bridge không lắng nghe (tránh chờ timeout), theo dõi tiến trình popup qua `vestormer-widget.pid` (`process.kill(pid, 0)` + cooldown `8s`) để tự mở lại sau khi chuyển tài khoản hoặc bấm Refresh, đồng thời tự giải phóng `lockedPid` / `cachedEndpoint` cũ trong `quota.mjs`.
+> - **Thu gọn tự ẩn mũi tên (song ngữ Anh – Việt):** Khi thu gọn và rời chuột, mũi tên tự ẩn về `2px` (`Opacity = 0`) và thu hẹp khoảng cách 2 dòng; di chuột vào tự hiện lại mũi tên (độ trễ rời `160ms`). Hiển thị đủ nhãn `Tuần:` / `5 Giờ:` (`Week:` / `5-Hour:`), `%` và thời gian đếm ngược đầy đủ (`$COL_W = 336`).
+> - **Chặn vượt viền đa màn hình & neo thu/mở 2 chiều:** Thêm `WM_MOVING` bằng C# (`VestormerMoveClamp`, DPI-aware, hỗ trợ màn hình phụ lệch cao chữ L) ngăn kéo tràn ra ngoài viền; neo đúng cạnh theo vị trí (dưới cùng thu từ trên xuống, trên cùng thu từ dưới lên, neo trái/phải/tâm theo chiều ngang).
+> - **Tự giữ trên thanh Taskbar Windows:** Kiểm tra `GW_HWNDPREV` với `Shell_TrayWnd` / `Shell_SecondaryTrayWnd` đang chồng lên và nâng lại không cướp focus (`SWP_NOACTIVATE`), giữ nguyên thứ tự các cửa sổ nổi phía trên taskbar.
+> - **Tính năng từ `v2.0.0`:** Hỗ trợ đồng thời `DES`, `IDE` & `CLI`, khe plugin `Antigravity CLI Control` (`127.0.0.1:4415`), đồng bộ đa tiến trình `History.json` an toàn, và gói phát hành gọn 4 mục hỗ trợ fallback `Antigravity IDE.exe`.
 > - **Lưu ý:** Khi mở song song Desktop & IDE với 2 tài khoản Google khác nhau, mỗi Side Pane khóa đúng phiên của mình, còn Popup nổi bám theo phiên hoạt động gần nhất.
 
 > [!IMPORTANT]
@@ -75,7 +76,7 @@ Plugin giao diện **Antigravity 2.0 (MCP App)** kèm **Popup nổi Always-on-To
 
 Người dùng cuối không cần cài `npm` hay cấu hình thủ công:
 
-1. Tải **`Antigravity-Token-Live-v2.0.0.zip`** trong mục **Releases** và giải nén (ngoài cùng chỉ gồm 4 mục gọn gàng: `Install.cmd`, `Uninstall.cmd`, `app/` và `History.json`).
+1. Tải **`Antigravity-Token-Live-v2.1.0.zip`** trong mục **Releases** và giải nén (ngoài cùng chỉ gồm 4 mục gọn gàng: `Install.cmd`, `Uninstall.cmd`, `app/` và `History.json`).
 2. Bấm đúp **`Install.cmd`**. *(Nếu Windows hiện bảng hỏi xác nhận bảo mật, xem mục [Câu Hỏi Thường Gặp](#-câu-hỏi-thường-gặp) bên dưới.)*
 3. Mở **Antigravity**:
    - Popup nổi tự động chạy cùng lúc.
@@ -88,7 +89,7 @@ Người dùng cuối không cần cài `npm` hay cấu hình thủ công:
 ## 🔒 Bảo Mật & Quyền Riêng Tư
 
 - **100% Cục Bộ (`127.0.0.1`):**
-  - Tự động đọc thông tin kết nối cục bộ từ `~/.gemini/antigravity/daemon/hub_*.json` (ưu tiên PID đang chạy) và chỉ gọi trực tiếp các API nội bộ (`RetrieveUserQuotaSummary` với `{"forceRefresh": true}`, `GetUserStatus` và `ConversationService/ListConversations`).
+  - Tự động đọc thông tin kết nối cục bộ từ `~/.gemini/antigravity/daemon/hub_*.json` và `~/.gemini/antigravity-cli/daemon/{cli_,hub_}*.json` (lọc PID sống và cổng cục bộ đang mở) và chỉ gọi trực tiếp các API nội bộ (`RetrieveUserQuotaSummary` với `{"forceRefresh": true}`, `GetUserStatus` và `ConversationService/ListConversations`).
   - Chỉ đọc cục bộ phần cuối tệp `transcript.jsonl` để trích 6 từ đầu câu lệnh vào `History.json`. Không gửi dữ liệu ra máy chủ ngoài, không tốn thêm token AI, không thu thập telemetry.
 - **Tuyệt Đối Không Lưu Email Thật (Ẩn Danh Hóa SHA-256):**
   - Email tài khoản chỉ được băm cục bộ bằng **SHA-256 (lấy 12 ký tự đầu)** làm khóa `accountKey` để tách riêng lịch sử phiên giữa các tài khoản.

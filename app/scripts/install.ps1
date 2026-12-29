@@ -26,6 +26,7 @@ Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
     )
 } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Milliseconds 400
+Remove-Item -LiteralPath (Join-Path $agyDataDir "vestormer-widget.pid") -Force -ErrorAction SilentlyContinue
 
 if (Test-Path $legacyDir) { Remove-Item -Path $legacyDir -Recurse -Force -ErrorAction SilentlyContinue }
 

@@ -17045,6 +17045,7 @@ var StdioServerTransport = class {
 // src/quota.mjs
 import crypto from "crypto";
 import fs from "fs/promises";
+import net from "net";
 import os from "os";
 import path from "path";
 var cachedEndpoint = null;
@@ -17152,6 +17153,20 @@ function hashAccount(email2) {
   const clean = typeof email2 === "string" ? email2.trim().toLowerCase() : "";
   return clean ? crypto.createHash("sha256").update(clean).digest("hex").slice(0, 12) : null;
 }
+var LOOPBACK = ["127", "0", "0", "1"].join(".");
+function isLocalPortOpen(port, timeoutMs = 250) {
+  return new Promise((resolve) => {
+    const sock = net.connect({ host: LOOPBACK, port, timeout: timeoutMs }, () => {
+      sock.destroy();
+      resolve(true);
+    });
+    sock.on("timeout", () => {
+      sock.destroy();
+      resolve(false);
+    });
+    sock.on("error", () => resolve(false));
+  });
+}
 function isPidAlive(pid) {
   if (typeof pid !== "number" || pid <= 0) return false;
   try {
@@ -17169,6 +17184,8 @@ function rootsForSource(appSource) {
   return [HUB_DAEMON_ROOT, CLI_DAEMON_ROOT];
 }
 async function discoverEndpoints(preferredPid = process.ppid, appSource = null) {
+  if (lockedPid && !isPidAlive(lockedPid)) lockedPid = null;
+  if (cachedEndpoint && !isPidAlive(cachedEndpoint.pid)) cachedEndpoint = null;
   const roots = rootsForSource(appSource);
   const allowedTags = new Set(roots.map((r) => r.tag));
   const cacheOk = cachedEndpoint && allowedTags.has(cachedEndpoint.tag) && isPidAlive(cachedEndpoint.pid);
@@ -17186,13 +17203,15 @@ async function discoverEndpoints(preferredPid = process.ppid, appSource = null) 
         try {
           const [st, raw] = await Promise.all([fs.stat(full), fs.readFile(full, "utf8")]);
           const data = JSON.parse(raw);
-          return data?.httpPort && data?.csrfToken ? { address: `127.0.0.1:${data.httpPort}`, csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs, tag, isCliFile: /^cli_/i.test(name) } : null;
+          return data?.httpPort && data?.csrfToken ? { address: `${LOOPBACK}:${data.httpPort}`, httpPort: Number(data.httpPort), csrfToken: data.csrfToken, pid: data.pid || null, alive: isPidAlive(data.pid), mtime: st.mtimeMs, tag, isCliFile: /^cli_/i.test(name) } : null;
         } catch {
           return null;
         }
       }));
     }))).flat();
-    const valid = metas.filter((x) => x && x.alive).sort((a, b) => (appSource === "cli" ? Number(Boolean(b.isCliFile)) - Number(Boolean(a.isCliFile)) : 0) || b.mtime - a.mtime);
+    const aliveMetas = metas.filter((x) => x && x.alive && x.httpPort > 0);
+    const openFlags = await Promise.all(aliveMetas.map((x) => isLocalPortOpen(x.httpPort)));
+    const valid = aliveMetas.filter((_, idx) => openFlags[idx]).sort((a, b) => (appSource === "cli" ? Number(Boolean(b.isCliFile)) - Number(Boolean(a.isCliFile)) : 0) || b.mtime - a.mtime);
     const own2 = appSource === "cli" ? [] : valid.filter((x) => preferredPid > 0 && x.pid === preferredPid);
     if (own2.length > 0) lockedPid = preferredPid;
     if (lockedPid && lockedPid === preferredPid) {
@@ -17796,7 +17815,7 @@ function finalizeActiveSession(accountKey, lsPid, latestPct, timeStr, source = "
 
 // src/httpBridge.mjs
 import http from "http";
-import net from "net";
+import net2 from "net";
 import fs3 from "fs";
 import os3 from "os";
 import path3 from "path";
@@ -17815,10 +17834,9 @@ var CSP_FRAME = `frame-ancestors 'self' ${[4411, 4412].flatMap((p) => [HOST, "lo
 var weStartedCliServer = false;
 var cliBootPromise = null;
 var cliWatchTimer = null;
-var popupLaunchedOnce = false;
 function isPortOpen(port) {
   return new Promise((resolve) => {
-    const sock = net.connect({ host: HOST, port, timeout: 250 }, () => {
+    const sock = net2.connect({ host: HOST, port, timeout: 250 }, () => {
       sock.destroy();
       resolve(true);
     });
@@ -17959,7 +17977,8 @@ var listenOnPort = (server2, port) => new Promise((resolve, reject) => {
   server2.once("listening", onOk);
   server2.listen(port, HOST);
 });
-async function startHttpDaemon({ readState: readState2, writeState: writeState2, launchWidget: launchWidget2, appHtmlPath, logoPath, version: version2 }) {
+async function startHttpDaemon({ readState: readState2, writeState: writeState2, ensureWidget: ensureWidget2, launchWidget: launchWidget2, appHtmlPath, logoPath, version: version2 }) {
+  const triggerWidget = ensureWidget2 || (() => launchWidget2?.());
   let boundPort = null;
   const server2 = http.createServer(async (req, res) => {
     const pathname = (req.url || "/").split("?")[0];
@@ -18005,12 +18024,7 @@ async function startHttpDaemon({ readState: readState2, writeState: writeState2,
           writeState2({ blocked });
           st = readState2();
         }
-        if (!blocked && st.enabled && !popupLaunchedOnce) {
-          popupLaunchedOnce = true;
-          launchWidget2();
-        } else if (blocked || !st.enabled) {
-          popupLaunchedOnce = false;
-        }
+        if (!blocked && st.enabled) triggerWidget();
       }
       const popup = { enabled: st.enabled, pollIntervalSec: st.pollIntervalSec, bgOpacity: st.bgOpacity, lang: st.lang };
       const { accountKey, runningAgents: _, ...safeData } = data || fallback;
@@ -18030,11 +18044,7 @@ async function startHttpDaemon({ readState: readState2, writeState: writeState2,
         if (typeof args?.lang === "string") patch.lang = args.lang;
         if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
         const popup = writeState2(patch);
-        if (!popup.enabled) popupLaunchedOnce = false;
-        else if (!cur.blocked && (!cur.enabled || !popupLaunchedOnce)) {
-          popupLaunchedOnce = true;
-          launchWidget2();
-        }
+        if (popup.enabled && !cur.blocked) triggerWidget({ force: !cur.enabled || args?.forceRefresh === true });
         return sendJson(res, 200, { popup });
       } catch (err) {
         return sendJson(res, err?.status || 400, { error: err?.message || "Bad request" });
@@ -18058,8 +18068,7 @@ async function startHttpDaemon({ readState: readState2, writeState: writeState2,
   upsertPluginRegistry(boundPort);
   const initSt = readState2();
   if (initSt.enabled && !initSt.blocked && await isCliControlUp()) {
-    popupLaunchedOnce = true;
-    launchWidget2();
+    triggerWidget();
     void ensureCliServer();
   }
   const stop = async () => {
@@ -18075,12 +18084,13 @@ var __dirname = path4.dirname(fileURLToPath(import.meta.url));
 var APP_URI = "ui://vestormer/app.html";
 var APP_MIME = "text/html;profile=mcp-app";
 var STATE_FILE2 = path4.join(os4.homedir(), ".gemini", "antigravity", "vestormer-state.json");
+var WIDGET_PID_FILE = path4.join(os4.homedir(), ".gemini", "antigravity", "vestormer-widget.pid");
 var VALID_POLL = [1, 2, 5, 10, 30];
 var VALID_LANG = ["en", "vi"];
 var lastAccountKey = null;
 var lastLsPid = null;
 var lastWeeklyPct = null;
-var widgetLaunched = false;
+var lastWidgetLaunchAt = 0;
 var retryTimer = null;
 var finalized = false;
 var lastClientPollAt = 0;
@@ -18174,6 +18184,26 @@ function launchWidget() {
   } catch {
   }
 }
+function isWidgetRunning() {
+  try {
+    const pid = Number(fs4.readFileSync(WIDGET_PID_FILE, "utf8").trim());
+    if (!Number.isInteger(pid) || pid <= 0) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === "EPERM";
+  }
+}
+function ensureWidget({ force = false } = {}) {
+  if (process.platform !== "win32") return;
+  const now = Date.now();
+  if (!force) {
+    if (isWidgetRunning()) return;
+    if (now - lastWidgetLaunchAt < 8e3) return;
+  }
+  lastWidgetLaunchAt = now;
+  launchWidget();
+}
 function setRetryLoop(active) {
   if (active && !retryTimer) {
     retryTimer = setInterval(async () => {
@@ -18204,16 +18234,8 @@ function processQuota(data) {
   const blocked = Boolean(data.requiresPro);
   if (st.blocked !== blocked) writeState({ blocked });
   setRetryLoop(blocked);
-  if (blocked) {
-    widgetLaunched = false;
-    return [];
-  }
-  if (st.blocked) widgetLaunched = false;
-  if (!st.enabled) widgetLaunched = false;
-  if (st.enabled && !widgetLaunched) {
-    widgetLaunched = true;
-    launchWidget();
-  }
+  if (blocked) return [];
+  if (st.enabled) ensureWidget();
   const wPct = data.windows?.weekly?.available ? data.windows.weekly.remainingPercentage : null;
   if (typeof wPct === "number") {
     lastWeeklyPct = wPct;
@@ -18239,6 +18261,7 @@ async function getQuotaPayload({ allowCache = false } = {}) {
   const st = readState();
   const popup = buildPopup(st);
   if (allowCache && lastSafeData) {
+    if (st.enabled && !st.blocked) ensureWidget();
     return { ...lastSafeData, fromCache: true, popup, history: getHistoryList(lastAccountKey) };
   }
   try {
@@ -18271,7 +18294,7 @@ function formatSummary(data) {
     fmt(vi ? "Gi\u1EDBi h\u1EA1n 5 Gi\u1EDD" : "5-Hour Limit", data.windows.fiveHour)
   ].join("\n");
 }
-var server = new Server({ name: "vestormer", version: true ? "2.0.0" : "2.0.0" }, { capabilities: { tools: {}, resources: {} } });
+var server = new Server({ name: "vestormer", version: true ? "2.1.0" : "2.1.0" }, { capabilities: { tools: {}, resources: {} } });
 server.setRequestHandler(ListResourcesRequestSchema, async () => ({
   resources: [{ uri: APP_URI, name: "Antigravity Token Live", mimeType: APP_MIME, _meta: { ui: { prefersBorder: false } } }]
 }));
@@ -18334,10 +18357,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (typeof args?.lang === "string") patch.lang = args.lang;
     if (args?.forceRefresh === true) patch.refreshNonce = Date.now();
     const popup = writeState(patch);
-    if (!popup.enabled) widgetLaunched = false;
-    else if (!cur.blocked && (!cur.enabled || !widgetLaunched)) {
-      widgetLaunched = true;
-      launchWidget();
+    if (popup.enabled && !cur.blocked) {
+      ensureWidget({ force: !cur.enabled || args?.forceRefresh === true });
     }
     return { content: [{ type: "text", text: JSON.stringify(popup) }], structuredContent: { popup } };
   }
@@ -18382,10 +18403,11 @@ if (process.argv.includes("--http-daemon")) {
   await startHttpDaemon({
     readState,
     writeState,
+    ensureWidget,
     launchWidget,
     appHtmlPath: path4.join(__dirname, "app.html"),
     logoPath: path4.join(__dirname, "..", "assets", "logo.png"),
-    version: true ? "2.0.0" : "2.0.0"
+    version: true ? "2.1.0" : "2.1.0"
   });
 } else {
   let scheduleBgPoll = function() {
